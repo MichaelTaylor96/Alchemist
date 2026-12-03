@@ -2,6 +2,7 @@
 
 [ext_resource type="TileSet" path="res://game/world/placeholder_tileset.tres" id="1_7petr"]
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="2_ij3k0"]
+[ext_resource type="PackedScene" path="res://game/debug/inventory_readout.tscn" id="4_5x3sk"]
 
 [node name="TestRoom" type="Node2D" unique_id=1345611646]
 y_sort_enabled = true
@@ -18,3 +19,6 @@ tile_set = ExtResource("1_7petr")
 
 [node name="Player" parent="." unique_id=495669299 instance=ExtResource("2_ij3k0")]
 position = Vector2(328, 264)
+
+[node name="InventoryReadout" parent="." unique_id=1712179169 node_paths=PackedStringArray("inventory") instance=ExtResource("4_5x3sk")]
+inventory = NodePath("../Player/Inventory")

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Ingredient" format=3]
+
+[ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="1_5udfa"]
+
+[resource]
+script = ExtResource("1_5udfa")
+display_name = "Marsh Vapor"
+description = "Placeholder. A sickly green gas. Intended: spreads as a cloud and causes sleep when inhaled."
+form = 1
+color = Color(0.55, 0.75, 0.45, 1)
