@@ -1,9 +1,9 @@
 class_name Inventory
 extends Node
-## What the player carries: a pouch of ingredients and some flasks.
+## What the player carries: a pouch of ingredients and some vessels to hold mixes.
 ## All amounts are volumes in millilitres.
 
-## Emitted whenever the pouch or a flask changes.
+## Emitted whenever the pouch or a vessel changes.
 signal changed
 
 ## Below this many mL, an ingredient counts as used up. Keeps tiny leftovers
@@ -12,22 +12,22 @@ const EMPTY_THRESHOLD := 0.01
 
 ## The pouch's contents when the game starts, in mL, set in the Inspector.
 @export var starting_ingredients: Dictionary[Ingredient, float] = {}
+## The player starts with this many empty flasks.
 @export var flask_count: int = 3
-## Capacity of each flask, in mL.
+## Capacity of each starting flask, in mL.
 @export var flask_capacity: float = 100.0
 
 ## Ingredient -> mL currently in the pouch.
 var ingredients: Dictionary[Ingredient, float] = {}
-var flasks: Array[Flask] = []
+var vessels: Array[Vessel] = []
 
 
 func _ready() -> void:
 	ingredients = starting_ingredients.duplicate()
 	for i in flask_count:
-		var flask := Flask.new()
-		flask.capacity = flask_capacity
+		var flask := Vessel.create(Vessel.Kind.FLASK, flask_capacity)
 		flask.changed.connect(changed.emit)
-		flasks.append(flask)
+		vessels.append(flask)
 	changed.emit()
 
 
@@ -54,3 +54,24 @@ func take_ingredient(ingredient: Ingredient, volume: float) -> bool:
 		ingredients[ingredient] = left
 	changed.emit()
 	return true
+
+
+## Moves up to `volume` mL of an ingredient from the pouch into a chamber.
+## Returns how much actually moved, which is limited by what's in the pouch
+## and how much room is left in the chamber.
+func pour(ingredient: Ingredient, chamber: Chamber, volume: float) -> float:
+	var amount := minf(volume, minf(volume_of(ingredient), chamber.free_space()))
+	if amount <= 0.0:
+		return 0.0
+	take_ingredient(ingredient, amount)
+	chamber.add(ingredient, amount)
+	return amount
+
+
+## Puts everything in a vessel back into the pouch. Unrealistic, but handy
+## while prototyping.
+func empty_vessel(vessel: Vessel) -> void:
+	for chamber in vessel.chambers:
+		for ingredient in chamber.contents:
+			add_ingredient(ingredient, chamber.contents[ingredient])
+		chamber.clear()

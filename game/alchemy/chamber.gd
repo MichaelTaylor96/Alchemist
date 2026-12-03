@@ -1,9 +1,9 @@
-class_name Flask
+class_name Chamber
 extends Resource
-## A container that holds a mix of ingredients, measured by volume in millilitres.
-## Any forms can be mixed in the same flask.
+## One compartment of a vessel. Holds a mix of ingredients, by volume in mL.
+## Any forms can be mixed in the same chamber.
 
-## The most volume this flask can hold, in mL.
+## The most volume this chamber can hold, in mL.
 @export var capacity: float = 100.0
 ## Which ingredients are inside, and how many mL of each.
 @export var contents: Dictionary[Ingredient, float] = {}
@@ -37,3 +37,14 @@ func add(ingredient: Ingredient, volume: float) -> float:
 func clear() -> void:
 	contents.clear()
 	emit_changed()
+
+
+## The ingredients' colors averaged by volume. Transparent when empty.
+func mixed_color() -> Color:
+	var sum := total()
+	var color := Color(0, 0, 0, 0)
+	if sum <= 0.0:
+		return color
+	for ingredient in contents:
+		color += ingredient.color * (contents[ingredient] / sum)
+	return color
