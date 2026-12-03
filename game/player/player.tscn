@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://game/player/vessel_hands.gd" id="8_epvkq"]
 [ext_resource type="Resource" path="res://data/ingredients/brine.tres" id="9_brine"]
 [ext_resource type="Script" path="res://game/creatures/creature.gd" id="10_creature"]
+[ext_resource type="Resource" path="res://data/ingredients/spark_salt.tres" id="11_salt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 6)
@@ -36,7 +37,8 @@ starting_ingredients = Dictionary[ExtResource("4_epvkq"), float]({
 ExtResource("5_5ghna"): 200.0,
 ExtResource("6_j0mij"): 120.0,
 ExtResource("7_gb4gm"): 150.0,
-ExtResource("9_brine"): 150.0
+ExtResource("9_brine"): 150.0,
+ExtResource("11_salt"): 100.0
 })
 
 [node name="VesselHands" type="Node2D" parent="." unique_id=307930342 node_paths=PackedStringArray("inventory")]

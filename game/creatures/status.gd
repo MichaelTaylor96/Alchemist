@@ -9,6 +9,8 @@ enum Kind {
 	FROZEN,
 	## Can't move. Wears off with time, or when the creature is hurt.
 	ASLEEP,
+	## Standing in strong charge (above 50). Stunned for a moment and hurt once.
+	SHOCKED,
 }
 
 
@@ -26,4 +28,6 @@ static func color_of(kind: Kind) -> Color:
 			return Color(0.55, 0.85, 1.0)
 		Kind.ASLEEP:
 			return Color(0.75, 0.6, 1.0)
+		Kind.SHOCKED:
+			return Color(1.0, 0.95, 0.3)
 	return Color.WHITE

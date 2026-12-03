@@ -1,8 +1,12 @@
 extends Node2D
-## Debug view of the world grid's temperatures, toggled with F3 (the
-## toggle_overlay action). Hot cells are tinted red, cold ones blue. Spills
-## and gas clouds show their own temperature, and the cell under the mouse
-## shows its temperature next to the cursor.
+## Debug view of the world grid. F3 (the toggle_overlay action) cycles
+## between off, heat and charge.
+##
+## Heat: hot cells are tinted red, cold ones blue. Spills and gas clouds show
+## their own temperature, and the cell under the mouse shows its temperature.
+##
+## Charge: charged cells are tinted yellow, and conductive cells are outlined.
+## The cell under the mouse shows its charge.
 
 @export var grid: WorldGrid
 
@@ -12,6 +16,9 @@ const HOT_RANGE := 280.0
 const COLD_RANGE := 50.0
 const MAX_ALPHA := 0.55
 
+enum Mode { OFF, HEAT, CHARGE }
+var mode := Mode.OFF
+
 
 func _ready() -> void:
 	visible = false
@@ -20,7 +27,8 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_overlay"):
-		visible = not visible
+		mode = (mode + 1) % Mode.size() as Mode
+		visible = mode != Mode.OFF
 
 
 func _process(_delta: float) -> void:
@@ -29,6 +37,9 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	if mode == Mode.CHARGE:
+		_draw_charge()
+		return
 	var size := Vector2(grid.cell_size, grid.cell_size)
 	for y in grid.rect.size.y:
 		for x in grid.rect.size.x:
@@ -50,6 +61,21 @@ func _draw() -> void:
 			_label(font, host.global_position + Vector2(-8, -6), Heat.format(host.host_chambers()[0].temperature))
 	var mouse := get_global_mouse_position()
 	_label(font, mouse + Vector2(6, -4), Heat.format(grid.temperature_at(mouse)))
+
+
+func _draw_charge() -> void:
+	var size := Vector2(grid.cell_size, grid.cell_size)
+	for y in grid.rect.size.y:
+		for x in grid.rect.size.x:
+			var cell := grid.rect.position + Vector2i(x, y)
+			var i := grid.index_of(cell)
+			var area := Rect2(Vector2(cell) * size, size)
+			if grid.charge[i] > 0.0:
+				draw_rect(area, Color(1.0, 0.95, 0.3, clampf(grid.charge[i] / WorldGrid.MAX_CHARGE, 0.05, 1.0) * MAX_ALPHA))
+			if grid.conductive[i]:
+				draw_rect(area.grow(-1.0), Color(0.4, 0.8, 1.0, 0.5), false, 1.0)
+	var mouse := get_global_mouse_position()
+	_label(ThemeDB.fallback_font, mouse + Vector2(6, -4), "charge %d" % roundi(grid.charge_at(mouse)))
 
 
 func _label(font: Font, at: Vector2, text: String) -> void:

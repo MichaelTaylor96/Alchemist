@@ -1,11 +1,19 @@
 class_name WorldGrid
 extends Node
 ## A coarse grid laid over the level, one cell per tile. Each cell holds a
-## temperature in °C. Every tick (see Reactions) heat spreads between
-## neighboring cells and drifts back toward room temperature. Wall cells
-## don't hold or pass heat.
+## temperature in °C and an electric charge from 0 to 100. Every tick (see
+## Reactions) heat spreads between neighboring cells and drifts back toward
+## room temperature. Wall cells don't hold or pass heat.
 ##
-## Charge will be added to the cells in step 5d.
+## Charge fades fast. It only travels through conductive cells: ones covered
+## by a spill of a conductive ingredient, such as Brine. Charge put anywhere
+## on a connected patch of those reaches the whole patch at once, the way a
+## wire works.
+
+## The most charge a cell can hold.
+const MAX_CHARGE := 100.0
+## Share of a cell's charge kept each tick. 0.87 halves it in about half a second.
+const CHARGE_KEPT := 0.87
 
 ## How much heat a cell holds per °C, as if it were this many mL of a
 ## heat-capacity-1 ingredient. See Heat.
@@ -28,6 +36,10 @@ var rect := Rect2i()
 var temperature := PackedFloat32Array()
 ## 1 for wall cells, 0 for open ones.
 var solid := PackedByteArray()
+## Electric charge of every cell, 0 to MAX_CHARGE.
+var charge := PackedFloat32Array()
+## 1 for cells that conduct charge this tick. Reactions marks them every tick.
+var conductive := PackedByteArray()
 ## Cells pinned to a temperature by a heat source: cell index -> °C.
 var _held: Dictionary[int, float] = {}
 
@@ -55,10 +67,15 @@ func setup(area: Rect2i, solid_cells: Array[Vector2i]) -> void:
 	reset()
 
 
-## Puts every cell back to room temperature, except the held ones.
+## Puts every cell back to room temperature, except the held ones, and
+## clears all charge.
 func reset() -> void:
 	temperature.resize(rect.size.x * rect.size.y)
 	temperature.fill(Heat.AMBIENT)
+	charge.resize(rect.size.x * rect.size.y)
+	charge.fill(0.0)
+	conductive.resize(rect.size.x * rect.size.y)
+	conductive.fill(0)
 	for i in _held:
 		temperature[i] = _held[i]
 
@@ -131,6 +148,74 @@ func step() -> void:
 	for i in _held:
 		next[i] = _held[i]
 	temperature = next
+
+
+## The charge at a point. Off the grid it's 0.
+func charge_at(point: Vector2) -> float:
+	var i := index_of(cell_of(point))
+	return charge[i] if i >= 0 else 0.0
+
+
+## Adds charge to the cell at a point, up to MAX_CHARGE.
+func add_charge(point: Vector2, amount: float) -> void:
+	var i := index_of(cell_of(point))
+	if i >= 0 and solid[i] == 0:
+		charge[i] = clampf(charge[i] + amount, 0.0, MAX_CHARGE)
+
+
+## Forgets which cells conduct. Reactions calls this every tick, then marks
+## the cells under conductive spills again.
+func clear_conductive() -> void:
+	conductive.fill(0)
+
+
+## Marks every open cell within `radius` of a point as conductive. The cell
+## at the point itself is always included.
+func mark_conductive(point: Vector2, radius: float) -> void:
+	var center := cell_of(point)
+	var reach := ceili(radius / cell_size)
+	for y in range(-reach, reach + 1):
+		for x in range(-reach, reach + 1):
+			var cell := center + Vector2i(x, y)
+			var middle := (Vector2(cell) + Vector2(0.5, 0.5)) * cell_size
+			if (cell == center or middle.distance_to(point) <= radius) and is_open(cell):
+				conductive[index_of(cell)] = 1
+
+
+## One tick of charge: every connected patch of conductive cells takes on the
+## highest charge in it or right next to it (so charge dropped beside the end
+## of a wire still gets in), then all charge fades.
+func step_charge() -> void:
+	var width := rect.size.x
+	var seen := PackedByteArray()
+	seen.resize(charge.size())
+	for start in charge.size():
+		if conductive[start] == 0 or seen[start]:
+			continue
+		# Find the whole patch, and its highest charge.
+		var patch: Array[int] = [start]
+		seen[start] = 1
+		var highest := 0.0
+		var next := 0
+		while next < patch.size():
+			var i := patch[next]
+			next += 1
+			highest = maxf(highest, charge[i])
+			var x := i % width
+			for n in [i - 1 if x > 0 else -1, i + 1 if x < width - 1 else -1, i - width, i + width]:
+				if n < 0 or n >= charge.size():
+					continue
+				if conductive[n] == 0:
+					highest = maxf(highest, charge[n])
+				elif not seen[n]:
+					seen[n] = 1
+					patch.append(n)
+		for i in patch:
+			charge[i] = highest
+	for i in charge.size():
+		charge[i] *= CHARGE_KEPT
+		if charge[i] < 0.1:
+			charge[i] = 0.0
 
 
 ## Trades heat between a chamber and the cell at `point`. `coupling` is the

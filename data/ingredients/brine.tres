@@ -23,6 +23,7 @@ uses_per_second = 2.0
 [resource]
 script = ExtResource("2_44bem")
 display_name = "Brine"
-description = "Placeholder. Salty water. Freezes into Rime Dust below 0 °C. Will conduct electricity in step 5d."
+description = "Placeholder. Salty water. Conducts electricity, so a line of it works as a wire. Freezes into Rime Dust below −2 °C."
 color = Color(0.35, 0.55, 0.6, 1)
+conductive = true
 rules = Array[ExtResource("1_u7ajc")]([SubResource("Resource_xkoc7")])
