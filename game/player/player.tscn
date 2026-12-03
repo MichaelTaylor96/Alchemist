@@ -36,6 +36,7 @@ ExtResource("6_j0mij"): 120.0,
 ExtResource("7_gb4gm"): 150.0
 })
 
-[node name="VesselHands" type="Node" parent="." unique_id=307930342 node_paths=PackedStringArray("inventory")]
+[node name="VesselHands" type="Node2D" parent="." unique_id=307930342 node_paths=PackedStringArray("inventory")]
+z_index = 5
 script = ExtResource("8_epvkq")
 inventory = NodePath("../Inventory")

@@ -1,3 +1,4 @@
+class_name Player
 extends CharacterBody2D
 ## The player character: top-down movement with a little acceleration and
 ## friction, and a sprite that faces the direction of travel.
@@ -14,6 +15,9 @@ enum Facing { DOWN, LEFT, RIGHT, UP }
 
 @onready var sprite: Sprite2D = $Sprite2D
 
+## The direction the player last moved in, as a unit vector.
+var facing := Vector2.DOWN
+
 
 func _physics_process(delta: float) -> void:
 	# A vector of length 0 to 1 built from the four move actions in Project Settings.
@@ -29,7 +33,13 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+## The direction the player is facing, for aiming pours.
+func facing_vector() -> Vector2:
+	return facing
+
+
 func _face(direction: Vector2) -> void:
+	facing = direction.normalized()
 	if absf(direction.x) > absf(direction.y):
 		sprite.frame = Facing.RIGHT if direction.x > 0.0 else Facing.LEFT
 	else:
