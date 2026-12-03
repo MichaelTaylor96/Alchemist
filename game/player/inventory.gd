@@ -151,12 +151,12 @@ func react_tick(_grid: WorldGrid, _tick: float) -> void:
 ## feet, aggravated.
 func _break(vessel: Vessel, message: String) -> void:
 	remove_vessel(vessel)
-	var temperature := vessel.temperature()
+	var levels := vessel.levels()
 	var contents := vessel.take(vessel.total())
 	EventLog.add(message)
 	var spills: Spills = get_tree().get_first_node_in_group("spills")
 	var reactions: Reactions = get_tree().get_first_node_in_group("reactions")
 	if spills and not contents.is_empty():
-		for host in spills.add(host_position(), contents, 1.8, temperature):
+		for host in spills.add(host_position(), contents, 1.8, levels):
 			if reactions:
 				reactions.notify(host, &"aggravated")

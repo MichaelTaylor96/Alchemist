@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="Ingredient" format=3]
+
+[ext_resource type="Script" path="res://game/alchemy/rule.gd" id="1_0boh7"]
+[ext_resource type="Script" path="res://game/alchemy/effects/push_effect.gd" id="2_6vlpj"]
+[ext_resource type="Script" path="res://game/alchemy/triggers/aggravated_trigger.gd" id="3_1cf3l"]
+[ext_resource type="Script" path="res://game/alchemy/effects/noise_effect.gd" id="4_eps7h"]
+[ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="5_2h3lf"]
+
+[sub_resource type="Resource" id="Resource_xwl30"]
+script = ExtResource("2_6vlpj")
+
+[sub_resource type="Resource" id="Resource_guigw"]
+script = ExtResource("3_1cf3l")
+
+[sub_resource type="Resource" id="Resource_se03f"]
+script = ExtResource("1_0boh7")
+trigger = SubResource("Resource_guigw")
+effect = SubResource("Resource_xwl30")
+uses_per_second = 0.0
+uses_share = 0.5
+
+[sub_resource type="Resource" id="Resource_f47fc"]
+script = ExtResource("4_eps7h")
+
+[sub_resource type="Resource" id="Resource_lrvfj"]
+script = ExtResource("3_1cf3l")
+
+[sub_resource type="Resource" id="Resource_qg4tp"]
+script = ExtResource("1_0boh7")
+trigger = SubResource("Resource_lrvfj")
+effect = SubResource("Resource_f47fc")
+uses_per_second = 0.0
+uses_share = 1.0
+
+[resource]
+script = ExtResource("5_2h3lf")
+display_name = "Gale Spore"
+description = "Placeholder. Light grey-green spores. When aggravated they burst with a gust that shoves nearby creatures away, and a loud pop."
+form = 2
+color = Color(0.7, 0.85, 0.8, 1)
+density = 0.3
+rules = Array[ExtResource("1_0boh7")]([SubResource("Resource_se03f"), SubResource("Resource_qg4tp")])

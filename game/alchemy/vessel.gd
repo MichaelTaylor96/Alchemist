@@ -85,6 +85,23 @@ func temperature() -> float:
 	return heat / capacity_sum if capacity_sum > 0.0 else Heat.AMBIENT
 
 
+## The dials of everything inside, averaged across chambers (temperature by
+## heat capacity, the rest by volume). Sent along with whatever is taken out.
+func levels() -> Levels:
+	var result := Levels.new()
+	result.temperature = temperature()
+	var sum := total()
+	if sum <= 0.0:
+		return result
+	result.ph = 0.0
+	for chamber in chambers:
+		var share := chamber.total() / sum
+		result.ph += chamber.ph * share
+		result.charge += chamber.charge * share
+		result.mana += chamber.mana * share
+	return result
+
+
 ## The color of everything inside, averaged by volume. Transparent when empty.
 func mixed_color() -> Color:
 	var sum := total()

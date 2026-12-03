@@ -37,22 +37,24 @@ func make_ingredient(trigger: Trigger, effect: Effect, per_second := 4.0, share 
 	return ingredient
 
 
-func heated(above: float) -> HeatedTrigger:
-	var trigger := HeatedTrigger.new()
-	trigger.above = above
+func heated(above: float) -> PropertyTrigger:
+	var trigger := PropertyTrigger.new()
+	trigger.property = Property.Kind.TEMPERATURE
+	trigger.value = above
 	return trigger
 
 
-func heat(per_ml: float) -> HeatEffect:
-	var effect := HeatEffect.new()
-	effect.heat_per_ml = per_ml
+func heat(per_ml: float) -> ChangePropertyEffect:
+	var effect := ChangePropertyEffect.new()
+	effect.property = Property.Kind.TEMPERATURE
+	effect.per_ml = per_ml
 	return effect
 
 
 ## A spill at `at` holding `volume` mL of `ingredient` at `celsius`.
 func make_spill(ingredient: Ingredient, volume: float, celsius: float, at := Vector2(88, 88)) -> Spill:
 	var amounts: Dictionary[Ingredient, float] = {ingredient: volume}
-	return spills.add(at, amounts, 1.0, celsius)[0]
+	return spills.add(at, amounts, 1.0, Levels.at(celsius))[0]
 
 
 func test_condition_fires_above_threshold() -> void:

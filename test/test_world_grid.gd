@@ -120,7 +120,7 @@ func test_bigger_spill_warms_more_slowly() -> void:
 
 func test_mixing_averages_temperature() -> void:
 	var chamber := make_chamber(50.0, 80.0)
-	chamber.add(chamber.contents.keys()[0], 50.0, 20.0)
+	chamber.add(chamber.contents.keys()[0], 50.0, Levels.at(20.0))
 	assert_almost_eq(chamber.temperature, 50.0, 0.01)
 
 
@@ -131,5 +131,5 @@ func make_chamber(volume: float, celsius: float) -> Chamber:
 	ingredient.display_name = "Test liquid"
 	var chamber := Chamber.new()
 	chamber.capacity = 1000.0
-	chamber.add(ingredient, volume, celsius)
+	chamber.add(ingredient, volume, Levels.at(celsius))
 	return chamber

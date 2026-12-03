@@ -11,6 +11,11 @@
 [ext_resource type="Resource" path="res://data/ingredients/brine.tres" id="9_brine"]
 [ext_resource type="Script" path="res://game/creatures/creature.gd" id="10_creature"]
 [ext_resource type="Resource" path="res://data/ingredients/spark_salt.tres" id="11_salt"]
+[ext_resource type="Resource" path="res://data/ingredients/vitriol.tres" id="12_vitriol"]
+[ext_resource type="Resource" path="res://data/ingredients/lye.tres" id="13_lye"]
+[ext_resource type="Resource" path="res://data/ingredients/aether_dew.tres" id="14_dew"]
+[ext_resource type="Resource" path="res://data/ingredients/mending_draught.tres" id="15_mend"]
+[ext_resource type="Resource" path="res://data/ingredients/gale_spore.tres" id="16_gale"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 6)
@@ -38,7 +43,12 @@ ExtResource("5_5ghna"): 200.0,
 ExtResource("6_j0mij"): 120.0,
 ExtResource("7_gb4gm"): 150.0,
 ExtResource("9_brine"): 150.0,
-ExtResource("11_salt"): 100.0
+ExtResource("11_salt"): 100.0,
+ExtResource("12_vitriol"): 100.0,
+ExtResource("13_lye"): 100.0,
+ExtResource("14_dew"): 100.0,
+ExtResource("15_mend"): 100.0,
+ExtResource("16_gale"): 60.0
 })
 
 [node name="VesselHands" type="Node2D" parent="." unique_id=307930342 node_paths=PackedStringArray("inventory")]

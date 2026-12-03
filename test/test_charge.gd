@@ -1,6 +1,6 @@
 extends GutTest
 ## Tests for electric charge: fading, running through conductive spills, the
-## Electrified trigger, and shocks.
+## charge trigger, and shocks.
 
 var grid: WorldGrid
 var reactions: Reactions
@@ -72,15 +72,27 @@ func test_a_gap_breaks_the_wire() -> void:
 	assert_eq(grid.charge_at(center(12, 5)), 0.0)
 
 
-func test_electrified_trigger() -> void:
-	var trigger := ElectrifiedTrigger.new()
-	trigger.above = 30.0
+func test_a_spill_picks_up_charge_from_the_ground() -> void:
+	var trigger := PropertyTrigger.new()
+	trigger.property = Property.Kind.CHARGE
+	trigger.value = 30.0
+	var amounts: Dictionary[Ingredient, float] = {ingredient("brine"): 20.0}
+	var spill: Spill = spills.add(center(3, 3), amounts)[0]
 	var context := RuleContext.new()
-	context.grid = grid
-	context.position = center(3, 3)
+	context.chamber = spill.chamber
 	assert_false(trigger.fires(context))
-	grid.add_charge(center(3, 3), 40.0)
-	assert_true(trigger.fires(context))
+	grid.add_charge(center(3, 3), 60.0)
+	reactions.tick()
+	assert_true(trigger.fires(context), "the spill took on the ground's charge")
+
+
+func test_charge_in_a_mixture_fades() -> void:
+	var amounts: Dictionary[Ingredient, float] = {ingredient("brine"): 20.0}
+	var spill: Spill = spills.add(center(3, 3), amounts)[0]
+	spill.chamber.charge = 80.0
+	for i in 20:
+		reactions.tick()
+	assert_lt(spill.chamber.charge, 10.0)
 
 
 func test_spark_salt_shatter_charges_the_ground() -> void:

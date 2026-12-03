@@ -86,13 +86,13 @@ func display_name() -> String:
 	return "You" if get_parent() is Player else String(get_parent().name)
 
 
-## Puts ingredients in the stomach at `temperature` and tells Reactions, so
+## Puts ingredients in the stomach, with the dials (`levels`) they arrive at, and tells Reactions, so
 ## their Ingested rules fire on the next tick.
-func ingest(amounts: Dictionary[Ingredient, float], temperature: float) -> void:
+func ingest(amounts: Dictionary[Ingredient, float], levels: Levels = null) -> void:
 	if amounts.is_empty():
 		return
 	for ingredient in amounts:
-		stomach.add(ingredient, amounts[ingredient], temperature)
+		stomach.add(ingredient, amounts[ingredient], levels)
 	var reactions: Reactions = get_tree().get_first_node_in_group("reactions")
 	if reactions:
 		reactions.notify(self, &"ingested")
@@ -122,6 +122,23 @@ func hurt(damage: float) -> void:
 		_down = true
 		EventLog.add("You would have died. (F2 resets)" if get_parent() is Player else "%s is destroyed." % display_name())
 	changed.emit()
+
+
+## Restores health, up to max_health.
+func heal(amount: float) -> void:
+	if amount <= 0.0 or _down:
+		return
+	health = minf(health + amount, max_health)
+	changed.emit()
+
+
+## A sound reached the creature. For now any sound wakes it up. Later,
+## enemies will come to look.
+func hear(_at: Vector2, _loudness: float) -> void:
+	if statuses.has(Status.Kind.ASLEEP):
+		statuses.erase(Status.Kind.ASLEEP)
+		EventLog.add("%s woke up" % display_name())
+		changed.emit()
 
 
 ## Pushes the creature, if it can be moved. `impulse` is in pixels per second.
@@ -175,8 +192,8 @@ func _breathe(tick: float) -> void:
 	for host in get_tree().get_nodes_in_group("hosts"):
 		if host is GasCloud and not host.is_queued_for_deletion() \
 				and host.global_position.distance_to(at) <= host.radius() + BODY_RADIUS:
-			var temperature: float = host.chamber.temperature
-			ingest(host.chamber.take(BREATH_RATE * tick), temperature)
+			var levels: Levels = host.chamber.levels()
+			ingest(host.chamber.take(BREATH_RATE * tick), levels)
 
 
 func _update_statuses(tick: float) -> void:

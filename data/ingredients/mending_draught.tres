@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Ingredient" format=3]
+
+[ext_resource type="Script" path="res://game/alchemy/rule.gd" id="1_1yv3c"]
+[ext_resource type="Script" path="res://game/alchemy/effects/health_effect.gd" id="2_cm6kd"]
+[ext_resource type="Script" path="res://game/alchemy/triggers/ingested_trigger.gd" id="3_dbj5s"]
+[ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="4_1sehu"]
+
+[sub_resource type="Resource" id="Resource_n3xgl"]
+script = ExtResource("2_cm6kd")
+
+[sub_resource type="Resource" id="Resource_fmq0j"]
+script = ExtResource("3_dbj5s")
+
+[sub_resource type="Resource" id="Resource_i336r"]
+script = ExtResource("1_1yv3c")
+trigger = SubResource("Resource_fmq0j")
+effect = SubResource("Resource_n3xgl")
+uses_per_second = 0.0
+uses_share = 1.0
+mana_per_ml = 1.0
+
+[resource]
+script = ExtResource("4_1sehu")
+display_name = "Mending Draught"
+description = "Placeholder. Heals 1 health per mL when drunk, but each mL costs 1 mana, so it needs a mana source such as Aether Dew mixed in."
+color = Color(0.9, 0.4, 0.55, 1)
+rules = Array[ExtResource("1_1yv3c")]([SubResource("Resource_i336r")])

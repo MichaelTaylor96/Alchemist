@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Ingredient" format=3]
+
+[ext_resource type="Script" path="res://game/alchemy/rule.gd" id="1_bx4ox"]
+[ext_resource type="Script" path="res://game/alchemy/effects/health_effect.gd" id="2_5r318"]
+[ext_resource type="Script" path="res://game/alchemy/triggers/ingested_trigger.gd" id="3_x3l6w"]
+[ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="4_ijr7p"]
+
+[sub_resource type="Resource" id="Resource_ls6v8"]
+script = ExtResource("2_5r318")
+health_per_ml = -0.5
+
+[sub_resource type="Resource" id="Resource_k4mq8"]
+script = ExtResource("3_x3l6w")
+
+[sub_resource type="Resource" id="Resource_y7cbj"]
+script = ExtResource("1_bx4ox")
+trigger = SubResource("Resource_k4mq8")
+effect = SubResource("Resource_ls6v8")
+uses_per_second = 0.0
+uses_share = 1.0
+
+[resource]
+script = ExtResource("4_ijr7p")
+display_name = "Lye"
+description = "Placeholder base, pH 12. Hurts if you swallow it. Mix it with Vitriol to neutralize it."
+form = 2
+color = Color(0.92, 0.92, 0.88, 1)
+ph = 12.0
+density = 2.1
+rules = Array[ExtResource("1_bx4ox")]([SubResource("Resource_y7cbj")])

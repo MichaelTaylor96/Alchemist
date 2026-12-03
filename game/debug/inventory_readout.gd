@@ -78,5 +78,11 @@ func _describe(vessel: Vessel) -> String:
 	for chamber in vessel.chambers:
 		for ingredient in chamber.contents:
 			parts.append("%s %s" % [ingredient.display_name, Volume.format(chamber.contents[ingredient])])
+	var levels := vessel.levels()
+	var dials := "%s, pH %.1f" % [Heat.format(levels.temperature), levels.ph]
+	if levels.charge >= 1.0:
+		dials += ", %d charge" % roundi(levels.charge)
+	if levels.mana > 0.0:
+		dials += ", %.1f mana/mL" % levels.mana
 	return "%s (%s of %s) %s" % [", ".join(parts), Volume.format(vessel.total()),
-			Volume.format(vessel.capacity()), Heat.format(vessel.temperature())]
+			Volume.format(vessel.capacity()), dials]

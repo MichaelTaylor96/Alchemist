@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="Ingredient" format=3]
+
+[ext_resource type="Script" path="res://game/alchemy/rule.gd" id="1_0s8p0"]
+[ext_resource type="Script" path="res://game/alchemy/effects/health_effect.gd" id="2_62ssq"]
+[ext_resource type="Script" path="res://game/alchemy/triggers/ingested_trigger.gd" id="3_8cnhu"]
+[ext_resource type="Script" path="res://game/alchemy/effects/change_property_effect.gd" id="4_j8vwg"]
+[ext_resource type="Script" path="res://game/alchemy/triggers/property_trigger.gd" id="5_hbeu4"]
+[ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="6_f183l"]
+
+[sub_resource type="Resource" id="Resource_7em65"]
+script = ExtResource("2_62ssq")
+health_per_ml = -0.5
+
+[sub_resource type="Resource" id="Resource_t6e11"]
+script = ExtResource("3_8cnhu")
+
+[sub_resource type="Resource" id="Resource_mg2ia"]
+script = ExtResource("1_0s8p0")
+trigger = SubResource("Resource_t6e11")
+effect = SubResource("Resource_7em65")
+uses_per_second = 0.0
+uses_share = 1.0
+
+[sub_resource type="Resource" id="Resource_dr412"]
+script = ExtResource("4_j8vwg")
+per_ml = 300.0
+
+[sub_resource type="Resource" id="Resource_35tv3"]
+script = ExtResource("5_hbeu4")
+property = 1
+value = 5.0
+
+[sub_resource type="Resource" id="Resource_m6bjq"]
+script = ExtResource("1_0s8p0")
+trigger = SubResource("Resource_35tv3")
+effect = SubResource("Resource_dr412")
+uses_per_second = 5.0
+
+[resource]
+script = ExtResource("6_f183l")
+display_name = "Vitriol"
+description = "Placeholder acid, pH 2. Hurts if you drink it. Once something basic raises its pH above 5, it reacts and gives off heat."
+color = Color(0.85, 0.85, 0.3, 1)
+ph = 2.0
+density = 1.8
+rules = Array[ExtResource("1_0s8p0")]([SubResource("Resource_mg2ia"), SubResource("Resource_m6bjq")])

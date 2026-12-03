@@ -19,6 +19,13 @@ enum Form { LIQUID, GAS, POWDER }
 ## How much heat it takes to warm 1 mL of this by 1 °C. Higher numbers
 ## heat up and cool down more slowly. See Heat.
 @export var heat_capacity: float = 1.0
+## pH a fresh batch starts at: below 7 is acidic, above 7 is basic.
+@export_range(0.0, 14.0, 0.1) var ph: float = Property.NEUTRAL_PH
+## Mana per mL a fresh batch carries. Rules with a mana cost use it up.
+@export var mana: float = 0.0
+## In g/mL. Water is 1. Nothing uses it yet beyond triggers; later it will
+## decide what floats, sinks and rises.
+@export var density: float = 1.0
 ## Lets electric charge pass through spills of it, like a wire.
 @export var conductive: bool = false
 ## What this ingredient does, and when. Checked ten times a second by Reactions.
