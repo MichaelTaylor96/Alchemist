@@ -74,6 +74,17 @@ func take(volume: float) -> Dictionary[Ingredient, float]:
 	return taken
 
 
+## The temperature of everything inside, averaged across chambers by heat
+## capacity. Room temperature when empty.
+func temperature() -> float:
+	var heat := 0.0
+	var capacity_sum := 0.0
+	for chamber in chambers:
+		heat += chamber.temperature * chamber.heat_capacity()
+		capacity_sum += chamber.heat_capacity()
+	return heat / capacity_sum if capacity_sum > 0.0 else Heat.AMBIENT
+
+
 ## The color of everything inside, averaged by volume. Transparent when empty.
 func mixed_color() -> Color:
 	var sum := total()

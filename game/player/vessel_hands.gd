@@ -52,8 +52,9 @@ func _process(delta: float) -> void:
 	if Input.is_action_pressed("drink") and has_liquid:
 		_add_to(_sip, vessel.take(drink_rate * delta))
 	elif Input.is_action_pressed("pour") and has_liquid:
+		var temperature := vessel.temperature()
 		var taken := vessel.take(pour_rate * delta)
-		spills.add(_pour_point(), taken)
+		spills.add(_pour_point(), taken, 1.0, temperature)
 		_add_to(_poured, taken)
 	else:
 		_finish_actions()

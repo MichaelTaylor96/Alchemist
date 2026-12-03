@@ -2,7 +2,7 @@ class_name Spill
 extends Node2D
 ## Ingredients lying on the ground in one spot: a puddle for liquids, a dusty
 ## pile of grains for powders, or both together. Gases don't settle; they
-## become a GasCloud instead. Step 5's reactions will act on spills.
+## become a GasCloud instead. It's a host: it trades heat with the ground.
 
 ## What's in the spill. Its capacity is unlimited.
 var chamber := Chamber.new()
@@ -14,6 +14,7 @@ var _grain_seed := randi()
 
 
 func _init() -> void:
+	add_to_group("hosts")
 	chamber.capacity = INF
 	chamber.changed.connect(queue_redraw)
 
@@ -48,3 +49,20 @@ func _draw() -> void:
 		for i in grains:
 			var p := Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * r
 			draw_rect(Rect2(Vector2(p.x, p.y * 0.6), Vector2.ONE), ingredient.color)
+
+
+# --- Host -------------------------------------------------------------------
+# A host is anything in the "hosts" group. Reactions trades heat between each
+# host's chambers and the world grid cell it's standing in.
+
+## How quickly it takes on its cell's temperature: the share of the way it
+## moves toward an even temperature each tick, from 0 to 1.
+var heat_coupling := 0.5
+
+
+func host_chambers() -> Array[Chamber]:
+	return [chamber]
+
+
+func host_position() -> Vector2:
+	return global_position

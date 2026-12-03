@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/heat_source.gd" id="1_heat"]
+[ext_resource type="Texture2D" path="res://assets/placeholder/brazier.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
+size = Vector2(10, 6)
+
+[node name="Brazier" type="StaticBody2D"]
+script = ExtResource("1_heat")
+temperature = 300.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+offset = Vector2(0, -6)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_base")

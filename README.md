@@ -17,7 +17,17 @@ not from scripted recipes.
    this folder.
 3. Press **F5** to run.
 
-There's nothing to play yet.
+## Running the tests
+
+The tests use [GUT](https://github.com/bitwes/Gut) 9.7.0, which is included in
+`addons/gut/`. In the editor, open the **GUT** panel at the bottom and press
+**Run All**. From a terminal:
+
+```
+godot --headless -s addons/gut/gut_cmdln.gd
+```
+
+Settings are in `.gutconfig.json`. Tests live in `test/`.
 
 ## Layout
 
@@ -27,4 +37,6 @@ Folders are added as the features that need them arrive:
 game/          scenes and scripts, grouped by feature (player, world, alchemy, ui, ...)
 data/          ingredient definitions and other data files
 assets/        art and sound
+test/          automated tests, run with GUT
+addons/        third-party Godot addons (GUT)
 ```
