@@ -35,6 +35,26 @@ func heat_capacity() -> float:
 	return sum
 
 
+## How many mL of an ingredient are inside.
+func volume_of(ingredient: Ingredient) -> float:
+	return contents.get(ingredient, 0.0)
+
+
+## Takes up to `volume` mL of one ingredient out, such as when a reaction
+## uses it up. Returns how much was removed.
+func remove(ingredient: Ingredient, volume: float) -> float:
+	var removed := minf(volume, volume_of(ingredient))
+	if removed <= 0.0:
+		return 0.0
+	contents[ingredient] -= removed
+	if contents[ingredient] < 0.01:
+		contents.erase(ingredient)
+	if contents.is_empty():
+		temperature = Heat.AMBIENT
+	emit_changed()
+	return removed
+
+
 ## Pours up to `volume` mL of an ingredient in. Returns how much actually fit.
 ## What's poured in is at `at_temperature`, and the chamber's temperature
 ## becomes the mix of the two.

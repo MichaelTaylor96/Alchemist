@@ -31,6 +31,18 @@ var _poured: Dictionary[Ingredient, float] = {}
 @onready var spills: Spills = get_tree().get_first_node_in_group("spills")
 
 
+func _ready() -> void:
+	# Vessels can disappear without a throw, for example by exploding.
+	inventory.changed.connect(_keep_selection_in_range)
+
+
+func _keep_selection_in_range() -> void:
+	var in_range := clampi(selected_index, 0, maxi(inventory.vessels.size() - 1, 0))
+	if in_range != selected_index:
+		selected_index = in_range
+		selection_changed.emit(selected_index)
+
+
 func selected() -> Vessel:
 	return inventory.vessels[selected_index] if selected_index < inventory.vessels.size() else null
 

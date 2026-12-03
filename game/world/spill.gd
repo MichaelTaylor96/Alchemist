@@ -16,7 +16,14 @@ var _grain_seed := randi()
 func _init() -> void:
 	add_to_group("hosts")
 	chamber.capacity = INF
-	chamber.changed.connect(queue_redraw)
+	chamber.changed.connect(_on_changed)
+
+
+func _on_changed() -> void:
+	# Reactions can use a spill up completely.
+	if chamber.is_empty():
+		queue_free()
+	queue_redraw()
 
 
 ## Roughly how far the spill reaches from its center, in pixels.

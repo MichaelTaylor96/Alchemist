@@ -1,10 +1,29 @@
 [gd_resource type="Resource" script_class="Ingredient" format=3]
 
+[ext_resource type="Script" path="res://game/alchemy/rule.gd" id="1_76p3v"]
 [ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="1_vks52"]
+[ext_resource type="Script" path="res://game/alchemy/effects/transform_effect.gd" id="2_7j35g"]
+[ext_resource type="Script" path="res://game/alchemy/triggers/heated_trigger.gd" id="3_q4bgs"]
+
+[sub_resource type="Resource" id="Resource_76p3v"]
+script = ExtResource("2_7j35g")
+into_path = "res://data/ingredients/brine.tres"
+heat_per_ml = -80.0
+
+[sub_resource type="Resource" id="Resource_7j35g"]
+script = ExtResource("3_q4bgs")
+above = 2.0
+
+[sub_resource type="Resource" id="Resource_q4bgs"]
+script = ExtResource("1_76p3v")
+trigger = SubResource("Resource_7j35g")
+effect = SubResource("Resource_76p3v")
+uses_per_second = 2.0
 
 [resource]
 script = ExtResource("1_vks52")
 display_name = "Rime Dust"
-description = "Placeholder. A pale blue powder. Intended: absorbs heat when aggravated or ingested."
+description = "Placeholder. Pale blue frost. Melts into Brine above 2 °C, soaking up heat as it does."
 form = 2
 color = Color(0.75, 0.9, 1, 1)
+rules = Array[ExtResource("1_76p3v")]([SubResource("Resource_q4bgs")])

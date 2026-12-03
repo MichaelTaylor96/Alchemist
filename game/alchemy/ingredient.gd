@@ -2,7 +2,7 @@ class_name Ingredient
 extends Resource
 ## An alchemically prepared substance that can go into a potion.
 ## Each ingredient is a .tres file in data/ingredients/, edited in the Inspector.
-## Triggers and effects will be added here in step 5b.
+## What it does: each rule is a trigger plus an effect. See Rule.
 
 ## The three physical forms an ingredient can take.
 enum Form { LIQUID, GAS, POWDER }
@@ -19,6 +19,8 @@ enum Form { LIQUID, GAS, POWDER }
 ## How much heat it takes to warm 1 mL of this by 1 °C. Higher numbers
 ## heat up and cool down more slowly. See Heat.
 @export var heat_capacity: float = 1.0
+## What this ingredient does, and when. Checked ten times a second by Reactions.
+@export var rules: Array[Rule] = []
 
 
 ## The form as readable text, such as "liquid".

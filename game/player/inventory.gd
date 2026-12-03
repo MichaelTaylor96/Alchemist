@@ -97,7 +97,7 @@ func empty_vessel(vessel: Vessel) -> void:
 # stand by a fire. The pouch isn't: its ingredients stay at room temperature.
 
 ## Carried vessels take on the air's temperature slowly.
-var heat_coupling := 0.05
+var heat_coupling := 0.02
 
 
 func host_chambers() -> Array[Chamber]:
@@ -109,3 +109,20 @@ func host_chambers() -> Array[Chamber]:
 
 func host_position() -> Vector2:
 	return get_parent().global_position
+
+
+## Breaks the vessel holding `chamber`, because something exploded inside it.
+## Everything in it lands at your feet, aggravated.
+func shatter_chamber(chamber: Chamber) -> void:
+	for vessel in vessels:
+		if chamber in vessel.chambers:
+			remove_vessel(vessel)
+			var temperature := vessel.temperature()
+			var contents := vessel.take(vessel.total())
+			EventLog.add("%s burst in your hands!" % vessel.kind_name())
+			var spills: Spills = get_tree().get_first_node_in_group("spills")
+			var reactions: Reactions = get_tree().get_first_node_in_group("reactions")
+			if spills and not contents.is_empty():
+				for host in spills.add(host_position(), contents, 1.8, temperature):
+					reactions.notify(host, &"aggravated")
+			return
