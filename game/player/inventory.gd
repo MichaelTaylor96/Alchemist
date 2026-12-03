@@ -116,13 +116,47 @@ func host_position() -> Vector2:
 func shatter_chamber(chamber: Chamber) -> void:
 	for vessel in vessels:
 		if chamber in vessel.chambers:
-			remove_vessel(vessel)
-			var temperature := vessel.temperature()
-			var contents := vessel.take(vessel.total())
-			EventLog.add("%s burst in your hands!" % vessel.kind_name())
-			var spills: Spills = get_tree().get_first_node_in_group("spills")
-			var reactions: Reactions = get_tree().get_first_node_in_group("reactions")
-			if spills and not contents.is_empty():
-				for host in spills.add(host_position(), contents, 1.8, temperature):
-					reactions.notify(host, &"aggravated")
+			_break(vessel, "%s burst in your hands!" % vessel.kind_name())
 			return
+
+
+## A carried vessel hotter than this cracks and spills, in °C.
+const CRACK_TEMPERATURE := 300.0
+## How strongly carried vessels trade heat with your body each tick.
+const BODY_COUPLING := 0.02
+
+
+## Called by Reactions every tick. Carried vessels share heat with your body,
+## so a burning flask warms you up, and one that gets too hot cracks.
+func react_tick(_grid: WorldGrid, _tick: float) -> void:
+	var creature: Creature = get_parent().get_node_or_null("Creature")
+	for vessel: Vessel in vessels.duplicate():
+		if vessel.temperature() > CRACK_TEMPERATURE:
+			_break(vessel, "%s cracked from the heat!" % vessel.kind_name())
+			continue
+		if creature == null:
+			continue
+		for chamber in vessel.chambers:
+			var chamber_capacity := chamber.heat_capacity()
+			if chamber_capacity <= 0.0:
+				continue
+			var even := (chamber.temperature * chamber_capacity + creature.body_temperature * Creature.BODY_HEAT_CAPACITY) \
+					/ (chamber_capacity + Creature.BODY_HEAT_CAPACITY)
+			var change := (even - chamber.temperature) * BODY_COUPLING
+			chamber.temperature += change
+			creature.add_body_heat(-change * chamber_capacity)
+
+
+## Takes a vessel out of the inventory and spills everything in it at your
+## feet, aggravated.
+func _break(vessel: Vessel, message: String) -> void:
+	remove_vessel(vessel)
+	var temperature := vessel.temperature()
+	var contents := vessel.take(vessel.total())
+	EventLog.add(message)
+	var spills: Spills = get_tree().get_first_node_in_group("spills")
+	var reactions: Reactions = get_tree().get_first_node_in_group("reactions")
+	if spills and not contents.is_empty():
+		for host in spills.add(host_position(), contents, 1.8, temperature):
+			if reactions:
+				reactions.notify(host, &"aggravated")

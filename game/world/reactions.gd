@@ -18,7 +18,9 @@ extends Node
 ## - host_position() -> Vector2: where it is in the level
 ## - heat_coupling: float: how quickly it takes on its cell's temperature
 ## It can also have shatter_chamber(chamber), called when something explodes
-## inside it.
+## inside it, react_tick(grid, tick), called every tick before the rules
+## (creatures use it for body heat, breathing and statuses), and
+## after_rules(tick), called after them (creatures digest then).
 ##
 ## The tick stops while the game is paused, for example at the mixing bench.
 
@@ -45,6 +47,9 @@ var _time := 0.0
 var _pending: Dictionary[Node, Array] = {}
 ## Events being handled this tick.
 var _events: Dictionary[Node, Array] = {}
+## False from the start of a tick until its rules have run. Events reported
+## in that window (such as breathing in gas) are handled in the same tick.
+var _rules_done := true
 ## Volume used by each rule since the last log line: [ingredient, rule] -> mL.
 var _log_totals: Dictionary[Array, float] = {}
 var _since_log := 0.0
@@ -65,15 +70,17 @@ func _process(delta: float) -> void:
 ## Tells Reactions something happened to a host, such as &"aggravated". Event
 ## triggers see it on the next tick.
 func notify(host: Node, event: StringName) -> void:
-	if not _pending.has(host):
-		_pending[host] = []
-	if not _pending[host].has(event):
-		_pending[host].append(event)
+	var queue := _pending if _rules_done else _events
+	if not queue.has(host):
+		queue[host] = []
+	if not queue[host].has(event):
+		queue[host].append(event)
 
 
 func tick() -> void:
 	_events = _pending
 	_pending = {}
+	_rules_done = false
 	var hosts := get_tree().get_nodes_in_group("hosts")
 	for host in hosts:
 		var at: Vector2 = host.host_position()
@@ -82,8 +89,15 @@ func tick() -> void:
 	_exchange_touching(hosts)
 	grid.step()
 	for host in hosts:
+		if host.has_method("react_tick"):
+			host.react_tick(grid, TICK)
+	for host in hosts:
 		if is_instance_valid(host) and not host.is_queued_for_deletion():
 			_run_rules(host)
+	_rules_done = true
+	for host in hosts:
+		if is_instance_valid(host) and host.has_method("after_rules"):
+			host.after_rules(TICK)
 	_events.clear()
 	_since_log += TICK
 	_since_full_log += TICK
@@ -137,10 +151,15 @@ func _run_rules(host: Node) -> void:
 					return
 
 
-## A blast at `at`. Spreads `heat` over the cells it covers, aggravates every
-## spill and cloud it reaches, and shatters flasks in the air. If it went off
-## inside a host that can break (a carried flask), that breaks too.
-func explode(at: Vector2, radius: float, heat: float, source: Node = null, chamber: Chamber = null) -> void:
+## How hard an explosion pushes a creature at its center, in pixels per second.
+const BLAST_PUSH := 260.0
+
+
+## A blast at `at`. Spreads `heat` over the cells it covers, hurts creatures
+## in reach (`damage` at the center, half at the edge) and pushes them away,
+## aggravates every spill and cloud it reaches, and shatters flasks in the air.
+## If it went off inside a host that can break (a carried flask), that breaks too.
+func explode(at: Vector2, radius: float, heat: float, damage: float = 0.0, source: Node = null, chamber: Chamber = null) -> void:
 	if source and chamber and source.has_method("shatter_chamber"):
 		source.shatter_chamber(chamber)
 
@@ -161,6 +180,14 @@ func explode(at: Vector2, radius: float, heat: float, source: Node = null, chamb
 			var host_radius: float = host.radius() if host.has_method("radius") else 0.0
 			if host.global_position.distance_to(at) <= radius + host_radius:
 				notify(host, &"aggravated")
+	for creature: Creature in get_tree().get_nodes_in_group("creatures"):
+		var offset := creature.host_position() - at
+		var distance := offset.length()
+		if distance <= radius:
+			var closeness := 1.0 - distance / radius
+			creature.hurt(damage * (0.5 + 0.5 * closeness))
+			var away := offset.normalized() if distance > 0.5 else Vector2.DOWN
+			creature.push(away * BLAST_PUSH * (0.5 + 0.5 * closeness))
 	for flying in get_tree().get_nodes_in_group("thrown_vessels"):
 		if flying.global_position.distance_to(at) <= radius:
 			flying.shatter()

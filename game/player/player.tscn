@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/ingredients/rime_dust.tres" id="7_gb4gm"]
 [ext_resource type="Script" path="res://game/player/vessel_hands.gd" id="8_epvkq"]
 [ext_resource type="Resource" path="res://data/ingredients/brine.tres" id="9_brine"]
+[ext_resource type="Script" path="res://game/creatures/creature.gd" id="10_creature"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 6)
@@ -42,3 +43,6 @@ ExtResource("9_brine"): 150.0
 z_index = 5
 script = ExtResource("8_epvkq")
 inventory = NodePath("../Inventory")
+
+[node name="Creature" type="Node" parent="."]
+script = ExtResource("10_creature")

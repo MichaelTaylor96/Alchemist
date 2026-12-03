@@ -1,7 +1,8 @@
 class_name Player
 extends CharacterBody2D
 ## The player character: top-down movement with a little acceleration and
-## friction, and a sprite that faces the direction of travel.
+## friction, and a sprite that faces the direction of travel. Its Creature
+## child can stop it moving (Asleep) or slow it down (Frozen).
 
 ## Top speed, in pixels per second.
 @export var max_speed: float = 90.0
@@ -10,10 +11,14 @@ extends CharacterBody2D
 ## How quickly the player stops once no key is held, in pixels per second squared.
 @export var friction: float = 1200.0
 
+## Frozen creatures move at this share of max_speed.
+const FROZEN_SPEED := 1.0 / 3.0
+
 ## The order of the frames in player.png.
 enum Facing { DOWN, LEFT, RIGHT, UP }
 
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var creature: Creature = $Creature
 
 ## The direction the player last moved in, as a unit vector.
 var facing := Vector2.DOWN
@@ -22,9 +27,14 @@ var facing := Vector2.DOWN
 func _physics_process(delta: float) -> void:
 	# A vector of length 0 to 1 built from the four move actions in Project Settings.
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if not creature.can_move:
+		input = Vector2.ZERO
+	var speed := max_speed
+	if creature.statuses.has(Status.Kind.FROZEN):
+		speed *= FROZEN_SPEED
 
 	if input != Vector2.ZERO:
-		velocity = velocity.move_toward(input * max_speed, acceleration * delta)
+		velocity = velocity.move_toward(input * speed, acceleration * delta)
 		_face(input)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)

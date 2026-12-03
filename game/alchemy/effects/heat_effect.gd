@@ -2,6 +2,7 @@ class_name HeatEffect
 extends Effect
 ## Gives off heat, or soaks it up if the amount is negative. The heat goes
 ## into the rest of the host's contents, or into the ground if nothing is left.
+## In a creature it goes straight into the body.
 
 ## Heat per mL used. See Heat for what the units mean.
 @export var heat_per_ml: float = 40.0
@@ -9,7 +10,9 @@ extends Effect
 
 func apply(context: RuleContext, _ingredient: Ingredient, volume: float) -> void:
 	var heat := heat_per_ml * volume
-	if context.chamber.is_empty():
+	if context.host is Creature:
+		context.host.add_body_heat(heat)
+	elif context.chamber.is_empty():
 		context.grid.add_heat(context.position, heat)
 	else:
 		context.chamber.add_heat(heat)
