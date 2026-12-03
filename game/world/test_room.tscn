@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="2_ij3k0"]
 [ext_resource type="PackedScene" path="res://game/debug/inventory_readout.tscn" id="4_5x3sk"]
 [ext_resource type="PackedScene" path="res://game/ui/mixing/mixing_bench.tscn" id="6_3hyxq"]
+[ext_resource type="PackedScene" path="res://game/ui/hud/hud.tscn" id="8_iahpi"]
+[ext_resource type="PackedScene" path="res://game/debug/event_log_view.tscn" id="9_r0oq5"]
 
 [node name="TestRoom" type="Node2D" unique_id=1345611646]
 y_sort_enabled = true
@@ -26,3 +28,8 @@ inventory = NodePath("../Player/Inventory")
 
 [node name="MixingBench" parent="." unique_id=1468052577 node_paths=PackedStringArray("inventory") instance=ExtResource("6_3hyxq")]
 inventory = NodePath("../Player/Inventory")
+
+[node name="Hud" parent="." unique_id=254145429 node_paths=PackedStringArray("hands") instance=ExtResource("8_iahpi")]
+hands = NodePath("../Player/VesselHands")
+
+[node name="EventLogView" parent="." unique_id=1229889412 instance=ExtResource("9_r0oq5")]

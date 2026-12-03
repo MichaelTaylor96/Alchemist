@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/ingredients/ember_tincture.tres" id="5_5ghna"]
 [ext_resource type="Resource" path="res://data/ingredients/marsh_vapor.tres" id="6_j0mij"]
 [ext_resource type="Resource" path="res://data/ingredients/rime_dust.tres" id="7_gb4gm"]
+[ext_resource type="Script" path="res://game/player/vessel_hands.gd" id="8_epvkq"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 6)
@@ -34,3 +35,7 @@ ExtResource("5_5ghna"): 200.0,
 ExtResource("6_j0mij"): 120.0,
 ExtResource("7_gb4gm"): 150.0
 })
+
+[node name="VesselHands" type="Node" parent="." unique_id=307930342 node_paths=PackedStringArray("inventory")]
+script = ExtResource("8_epvkq")
+inventory = NodePath("../Inventory")

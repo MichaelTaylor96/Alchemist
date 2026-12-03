@@ -58,3 +58,27 @@ func is_empty() -> bool:
 		if not chamber.is_empty():
 			return false
 	return true
+
+
+## Removes up to `volume` mL from the vessel, from each chamber in proportion
+## to how full it is. Returns what was removed, {Ingredient: mL}.
+func take(volume: float) -> Dictionary[Ingredient, float]:
+	var taken: Dictionary[Ingredient, float] = {}
+	var sum := total()
+	if sum <= 0.0:
+		return taken
+	for chamber in chambers:
+		var part := chamber.take(volume * chamber.total() / sum)
+		for ingredient in part:
+			taken[ingredient] = taken.get(ingredient, 0.0) + part[ingredient]
+	return taken
+
+
+## The color of everything inside, averaged by volume. Transparent when empty.
+func mixed_color() -> Color:
+	var sum := total()
+	var color := Color(0, 0, 0, 0)
+	for chamber in chambers:
+		if sum > 0.0:
+			color += chamber.mixed_color() * (chamber.total() / sum)
+	return color

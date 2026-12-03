@@ -7,7 +7,7 @@ extends CanvasLayer
 ## _draw_bench() onto the Canvas node. The buttons and text are normal nodes.
 
 ## Pour speed while a bottle is held, in mL per second.
-@export var pour_rate: float = 25.0
+@export var pour_rate: float = Volume.POUR_RATE
 ## The inventory whose pouch and vessels the bench uses.
 @export var inventory: Inventory
 
