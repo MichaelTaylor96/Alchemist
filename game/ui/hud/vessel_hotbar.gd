@@ -21,9 +21,12 @@ func _draw() -> void:
 	if hands == null:
 		return
 	var vessels := hands.inventory.vessels
+	var font := get_theme_default_font()
+	if vessels.is_empty():
+		draw_string(font, Vector2(0, SLOT.y / 2.0), "No vessels", HORIZONTAL_ALIGNMENT_CENTER, size.x, 8, Color(1, 1, 1, 0.6))
+		return
 	var width := vessels.size() * SLOT.x + (vessels.size() - 1) * GAP
 	var x := (size.x - width) / 2.0
-	var font := get_theme_default_font()
 	for i in vessels.size():
 		var slot := Rect2(Vector2(x, 0), SLOT)
 		var selected := i == hands.selected_index

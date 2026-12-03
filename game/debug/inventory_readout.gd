@@ -33,6 +33,8 @@ func _refresh() -> void:
 	for ingredient in inventory.ingredients:
 		lines.append("  %s (%s) %s" % [ingredient.display_name, ingredient.form_name(), Volume.format(inventory.ingredients[ingredient])])
 	lines.append("Vessels")
+	if inventory.vessels.is_empty():
+		lines.append("  (none)")
 	for i in inventory.vessels.size():
 		var vessel := inventory.vessels[i]
 		lines.append("  %d. %s: %s" % [i + 1, vessel.kind_name(), _describe(vessel)])
