@@ -4,10 +4,12 @@ A top-down exploration game. You hunt for the recipe and ingredients for the
 elixir of life, travel to dangerous places full of ingredients, and brew potions
 to deal with whatever comes up.
 
-Potions are systems-based. Each ingredient has triggers (heated, ingested,
-thrown, electrified and so on) and effects (produce heat, release gas, apply a
-status, and so on). Reactions come from ingredients changing shared conditions,
-not from scripted recipes.
+Potions are systems-based. Every mixture has physical properties
+(temperature, pH, charge, mana, density). Each ingredient has rules: a trigger
+that watches a property or a physical event (hotter than 50 °C, pH below 4,
+shattered, swallowed) and an effect (change a property, explode, transform,
+apply a status, and so on). Reactions come from ingredients changing those
+shared properties, not from scripted recipes.
 
 ## Running it
 

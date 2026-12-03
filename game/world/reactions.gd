@@ -6,9 +6,11 @@ extends Node
 ## Each tick:
 ## 1. Every host trades heat with the grid cell it's in, and with any other
 ##    host it's touching (a gas cloud over a puddle). Then heat spreads across
-##    the grid, and charge runs through conductive spills and fades.
+##    the grid, and charge runs through conductive spills and fades, in the
+##    ground and in every mixture.
 ## 2. Every rule of every ingredient in every host is checked. Rules that fire
-##    use up some of their ingredient and apply their effect.
+##    use up some of their ingredient (and mana, if they cost it) and apply
+##    their effect, scaled by the ingredient's share of the mixture.
 ## 3. The events that happened since the last tick (such as a flask
 ##    shattering) are cleared. Anything an effect causes, including new
 ##    events, is seen next tick. That's what makes chain reactions.
@@ -50,8 +52,9 @@ var _events: Dictionary[Node, Array] = {}
 ## False from the start of a tick until its rules have run. Events reported
 ## in that window (such as breathing in gas) are handled in the same tick.
 var _rules_done := true
-## Volume used by each rule since the last log line: [ingredient, rule] -> mL.
-var _log_totals: Dictionary[Array, float] = {}
+## Volume used by each rule since the last log line: [ingredient, rule] ->
+## (mL used, mL after scaling by concentration).
+var _log_totals: Dictionary[Array, Vector2] = {}
 var _since_log := 0.0
 var _since_full_log := 0.0
 
@@ -90,6 +93,7 @@ func tick() -> void:
 	grid.step()
 	_mark_conductive(hosts)
 	grid.step_charge()
+	_update_charge(hosts)
 	for host in hosts:
 		if host.has_method("react_tick"):
 			host.react_tick(grid, TICK)
@@ -105,6 +109,20 @@ func tick() -> void:
 	_since_full_log += TICK
 	if _since_log >= LOG_INTERVAL:
 		_flush_log(_since_full_log >= LOG_MAX_WAIT)
+
+
+## Charge in every mixture fades at the same rate as on the ground. Spills and
+## clouds also pick up the charge of the ground they're on, so a charged wire
+## electrifies whatever lies along it.
+func _update_charge(hosts: Array[Node]) -> void:
+	for host in hosts:
+		var on_ground: bool = host is Node2D and host.has_method("radius")
+		for chamber: Chamber in host.host_chambers():
+			chamber.charge *= WorldGrid.CHARGE_KEPT
+			if chamber.charge < 0.1:
+				chamber.charge = 0.0
+			if on_ground and not chamber.is_empty():
+				chamber.charge = maxf(chamber.charge, grid.charge_at(host.host_position()))
 
 
 ## Marks the cells under spills that hold a conductive ingredient.
@@ -153,13 +171,19 @@ func _run_rules(host: Node) -> void:
 					break
 				if not rule.trigger.fires(context):
 					continue
-				var used := chamber.remove(ingredient, rule.volume_to_use(available, TICK))
+				var wanted := rule.volume_to_use(available, TICK)
+				if rule.mana_per_ml > 0.0:
+					wanted = minf(wanted, chamber.mana_total() / rule.mana_per_ml)
+				# Measured before anything is used up.
+				var strength := chamber.concentration(ingredient)
+				var used := chamber.remove(ingredient, wanted)
 				if used <= 0.0:
 					continue
+				chamber.spend_mana(minf(used * rule.mana_per_ml, chamber.mana_total()))
 				# Logged before the effect, so an explosion's own line comes first.
 				var key := [ingredient, rule]
-				_log_totals[key] = _log_totals.get(key, 0.0) + used
-				rule.effect.apply(context, ingredient, used)
+				_log_totals[key] = _log_totals.get(key, Vector2.ZERO) + Vector2(used, used * strength)
+				rule.effect.apply(context, ingredient, used * strength)
 				if not is_instance_valid(host) or host.is_queued_for_deletion():
 					return
 
@@ -220,11 +244,12 @@ func _flush_log(everything := false) -> void:
 	if everything:
 		_since_full_log = 0.0
 	for key in _log_totals.keys():
-		var used: float = _log_totals[key]
+		var used: float = _log_totals[key].x
+		var effective: float = _log_totals[key].y
 		if used < LOG_MIN_VOLUME and not everything:
 			continue
 		var ingredient: Ingredient = key[0]
 		var rule: Rule = key[1]
 		EventLog.add("%s (%s): %s, %s used" % [ingredient.display_name, rule.trigger.describe(),
-				rule.effect.describe(used), Volume.format(used)])
+				rule.effect.describe(effective), Volume.format(used)])
 		_log_totals.erase(key)

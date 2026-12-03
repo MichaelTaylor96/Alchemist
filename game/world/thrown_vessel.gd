@@ -70,11 +70,11 @@ func _shatter(at: Vector2) -> void:
 	position = at
 	_height = 0.0
 	_burst_color = vessel.mixed_color() if not vessel.is_empty() else Color(0.85, 0.92, 1.0)
-	var temperature := vessel.temperature()
+	var levels := vessel.levels()
 	var contents := vessel.take(vessel.total())
 	if not contents.is_empty():
 		var reactions: Reactions = get_tree().get_first_node_in_group("reactions")
-		for host in spills.add(at, contents, 1.8, temperature):
+		for host in spills.add(at, contents, 1.8, levels):
 			if reactions:
 				reactions.notify(host, &"aggravated")
 	var what := EventLog.describe(contents) if not contents.is_empty() else "it was empty"

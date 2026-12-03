@@ -39,6 +39,12 @@ func reset() -> void:
 	changed.emit()
 
 
+## Fills the pouch back up to its starting amounts, leaving the vessels alone.
+func refill() -> void:
+	ingredients = starting_ingredients.duplicate()
+	changed.emit()
+
+
 ## Takes a vessel away for good, for example when it's thrown.
 func remove_vessel(vessel: Vessel) -> void:
 	vessels.erase(vessel)
@@ -151,12 +157,12 @@ func react_tick(_grid: WorldGrid, _tick: float) -> void:
 ## feet, aggravated.
 func _break(vessel: Vessel, message: String) -> void:
 	remove_vessel(vessel)
-	var temperature := vessel.temperature()
+	var levels := vessel.levels()
 	var contents := vessel.take(vessel.total())
 	EventLog.add(message)
 	var spills: Spills = get_tree().get_first_node_in_group("spills")
 	var reactions: Reactions = get_tree().get_first_node_in_group("reactions")
 	if spills and not contents.is_empty():
-		for host in spills.add(host_position(), contents, 1.8, temperature):
+		for host in spills.add(host_position(), contents, 1.8, levels):
 			if reactions:
 				reactions.notify(host, &"aggravated")

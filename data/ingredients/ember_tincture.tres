@@ -1,56 +1,56 @@
 [gd_resource type="Resource" script_class="Ingredient" format=3]
 
-[ext_resource type="Script" path="res://game/alchemy/rule.gd" id="1_1sxls"]
-[ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="1_lba6k"]
-[ext_resource type="Script" path="res://game/alchemy/effects/heat_effect.gd" id="2_45i5s"]
-[ext_resource type="Script" path="res://game/alchemy/triggers/heated_trigger.gd" id="3_rnsnh"]
-[ext_resource type="Script" path="res://game/alchemy/triggers/aggravated_trigger.gd" id="4_equ75"]
-[ext_resource type="Script" path="res://game/alchemy/triggers/ingested_trigger.gd" id="5_45i5s"]
+[ext_resource type="Script" path="res://game/alchemy/rule.gd" id="1_45i5s"]
+[ext_resource type="Script" path="res://game/alchemy/effects/change_property_effect.gd" id="2_rnsnh"]
+[ext_resource type="Script" path="res://game/alchemy/triggers/property_trigger.gd" id="3_equ75"]
+[ext_resource type="Script" path="res://game/alchemy/triggers/aggravated_trigger.gd" id="4_3sp31"]
+[ext_resource type="Script" path="res://game/alchemy/triggers/ingested_trigger.gd" id="5_vsmxx"]
+[ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="6_dyasi"]
 
-[sub_resource type="Resource" id="Resource_45i5s"]
-script = ExtResource("2_45i5s")
-heat_per_ml = 600.0
+[sub_resource type="Resource" id="Resource_74gb3"]
+script = ExtResource("2_rnsnh")
+per_ml = 600.0
 
-[sub_resource type="Resource" id="Resource_rnsnh"]
-script = ExtResource("3_rnsnh")
+[sub_resource type="Resource" id="Resource_daftp"]
+script = ExtResource("3_equ75")
 
-[sub_resource type="Resource" id="Resource_equ75"]
-script = ExtResource("1_1sxls")
-trigger = SubResource("Resource_rnsnh")
-effect = SubResource("Resource_45i5s")
+[sub_resource type="Resource" id="Resource_ym40u"]
+script = ExtResource("1_45i5s")
+trigger = SubResource("Resource_daftp")
+effect = SubResource("Resource_74gb3")
 uses_per_second = 5.0
 
-[sub_resource type="Resource" id="Resource_3sp31"]
-script = ExtResource("2_45i5s")
-heat_per_ml = 150.0
+[sub_resource type="Resource" id="Resource_56u4q"]
+script = ExtResource("2_rnsnh")
+per_ml = 150.0
 
-[sub_resource type="Resource" id="Resource_vsmxx"]
-script = ExtResource("4_equ75")
+[sub_resource type="Resource" id="Resource_fal56"]
+script = ExtResource("4_3sp31")
 
-[sub_resource type="Resource" id="Resource_dyasi"]
-script = ExtResource("1_1sxls")
-trigger = SubResource("Resource_vsmxx")
-effect = SubResource("Resource_3sp31")
+[sub_resource type="Resource" id="Resource_n3uec"]
+script = ExtResource("1_45i5s")
+trigger = SubResource("Resource_fal56")
+effect = SubResource("Resource_56u4q")
 uses_per_second = 0.0
 uses_share = 0.25
 
-[sub_resource type="Resource" id="Resource_74gb3"]
-script = ExtResource("2_45i5s")
-heat_per_ml = 80.0
+[sub_resource type="Resource" id="Resource_c0adx"]
+script = ExtResource("2_rnsnh")
+per_ml = 80.0
 
-[sub_resource type="Resource" id="Resource_daftp"]
-script = ExtResource("5_45i5s")
+[sub_resource type="Resource" id="Resource_4ualv"]
+script = ExtResource("5_vsmxx")
 
-[sub_resource type="Resource" id="Resource_ym40u"]
-script = ExtResource("1_1sxls")
-trigger = SubResource("Resource_daftp")
-effect = SubResource("Resource_74gb3")
+[sub_resource type="Resource" id="Resource_v6n0m"]
+script = ExtResource("1_45i5s")
+trigger = SubResource("Resource_4ualv")
+effect = SubResource("Resource_c0adx")
 uses_per_second = 0.0
 uses_share = 1.0
 
 [resource]
-script = ExtResource("1_lba6k")
+script = ExtResource("6_dyasi")
 display_name = "Ember Tincture"
 description = "Placeholder. A warm orange liquid. Flares up when aggravated, and keeps burning while it's hotter than 50 °C. Warms you when drunk."
 color = Color(0.9, 0.35, 0.15, 1)
-rules = Array[ExtResource("1_1sxls")]([SubResource("Resource_equ75"), SubResource("Resource_dyasi"), SubResource("Resource_ym40u")])
+rules = Array[ExtResource("1_45i5s")]([SubResource("Resource_ym40u"), SubResource("Resource_n3uec"), SubResource("Resource_v6n0m")])

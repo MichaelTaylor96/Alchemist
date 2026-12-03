@@ -1,29 +1,31 @@
 [gd_resource type="Resource" script_class="Ingredient" format=3]
 
-[ext_resource type="Script" path="res://game/alchemy/rule.gd" id="1_u7ajc"]
-[ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="2_44bem"]
-[ext_resource type="Script" path="res://game/alchemy/effects/transform_effect.gd" id="2_yu5gm"]
-[ext_resource type="Script" path="res://game/alchemy/triggers/cooled_trigger.gd" id="3_onxb0"]
+[ext_resource type="Script" path="res://game/alchemy/rule.gd" id="1_yu5gm"]
+[ext_resource type="Script" path="res://game/alchemy/effects/transform_effect.gd" id="2_onxb0"]
+[ext_resource type="Script" path="res://game/alchemy/triggers/property_trigger.gd" id="3_cgd64"]
+[ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="4_73ljl"]
 
-[sub_resource type="Resource" id="Resource_cgd64"]
-script = ExtResource("2_yu5gm")
+[sub_resource type="Resource" id="Resource_xkoc7"]
+script = ExtResource("2_onxb0")
 into_path = "res://data/ingredients/rime_dust.tres"
 heat_per_ml = 80.0
 
-[sub_resource type="Resource" id="Resource_73ljl"]
-script = ExtResource("3_onxb0")
-below = -2.0
+[sub_resource type="Resource" id="Resource_a83nt"]
+script = ExtResource("3_cgd64")
+compare = 1
+value = -2.0
 
-[sub_resource type="Resource" id="Resource_xkoc7"]
-script = ExtResource("1_u7ajc")
-trigger = SubResource("Resource_73ljl")
-effect = SubResource("Resource_cgd64")
+[sub_resource type="Resource" id="Resource_22drw"]
+script = ExtResource("1_yu5gm")
+trigger = SubResource("Resource_a83nt")
+effect = SubResource("Resource_xkoc7")
 uses_per_second = 2.0
 
 [resource]
-script = ExtResource("2_44bem")
+script = ExtResource("4_73ljl")
 display_name = "Brine"
 description = "Placeholder. Salty water. Conducts electricity, so a line of it works as a wire. Freezes into Rime Dust below −2 °C."
 color = Color(0.35, 0.55, 0.6, 1)
+density = 1.2
 conductive = true
-rules = Array[ExtResource("1_u7ajc")]([SubResource("Resource_xkoc7")])
+rules = Array[ExtResource("1_yu5gm")]([SubResource("Resource_22drw")])

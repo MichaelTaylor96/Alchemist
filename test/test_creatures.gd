@@ -47,7 +47,7 @@ func test_starts_healthy() -> void:
 
 func test_a_sip_of_ember_warms_you() -> void:
 	var amounts: Dictionary[Ingredient, float] = {ingredient("ember_tincture"): 10.0}
-	creature.ingest(amounts, Heat.AMBIENT)
+	creature.ingest(amounts)
 	ticks(3)
 	assert_gt(creature.body_temperature, Creature.NORMAL_TEMPERATURE + 3.0)
 	assert_false(creature.statuses.has(Status.Kind.BURNING), "a sip isn't enough to burn")
@@ -55,7 +55,7 @@ func test_a_sip_of_ember_warms_you() -> void:
 
 func test_a_lot_of_ember_sets_you_burning() -> void:
 	var amounts: Dictionary[Ingredient, float] = {ingredient("ember_tincture"): 50.0}
-	creature.ingest(amounts, Heat.AMBIENT)
+	creature.ingest(amounts)
 	ticks(5)
 	assert_true(creature.statuses.has(Status.Kind.BURNING))
 	ticks(10)
@@ -76,7 +76,7 @@ func test_hot_air_warms_the_body() -> void:
 
 func test_marsh_vapor_puts_you_to_sleep() -> void:
 	var amounts: Dictionary[Ingredient, float] = {ingredient("marsh_vapor"): 25.0}
-	creature.ingest(amounts, Heat.AMBIENT)
+	creature.ingest(amounts)
 	reactions.tick()
 	assert_true(creature.statuses.has(Status.Kind.ASLEEP))
 	assert_false(creature.can_move)
@@ -104,7 +104,7 @@ func test_breathing_a_gas_cloud() -> void:
 
 func test_stomach_digests() -> void:
 	var amounts: Dictionary[Ingredient, float] = {ingredient("brine"): 10.0}
-	creature.ingest(amounts, Heat.AMBIENT)
+	creature.ingest(amounts)
 	ticks(25)
 	assert_true(creature.stomach.is_empty())
 
@@ -124,7 +124,7 @@ func test_hot_carried_flask_cracks() -> void:
 	var inventory := Inventory.new()
 	body.add_child(inventory)
 	var chamber := inventory.vessels[0].chambers[0]
-	chamber.add(ingredient("brine"), 50.0, 350.0)
+	chamber.add(ingredient("brine"), 50.0, Levels.at(350.0))
 	reactions.tick()
 	assert_eq(inventory.vessels.size(), 2, "the hot flask cracked")
 	assert_eq(spills.get_child_count(), 1, "its contents spilled")
@@ -133,6 +133,6 @@ func test_hot_carried_flask_cracks() -> void:
 func test_warm_carried_flask_warms_you() -> void:
 	var inventory := Inventory.new()
 	body.add_child(inventory)
-	inventory.vessels[0].chambers[0].add(ingredient("brine"), 100.0, 250.0)
+	inventory.vessels[0].chambers[0].add(ingredient("brine"), 100.0, Levels.at(250.0))
 	ticks(20)
 	assert_gt(creature.body_temperature, Creature.NORMAL_TEMPERATURE + 2.0)

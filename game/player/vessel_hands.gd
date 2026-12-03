@@ -66,14 +66,14 @@ func _process(delta: float) -> void:
 		has_liquid = false  # Asleep: no drinking or pouring.
 
 	if Input.is_action_pressed("drink") and has_liquid:
-		var temperature := vessel.temperature()
+		var levels := vessel.levels()
 		var sip := vessel.take(drink_rate * delta)
-		creature.ingest(sip, temperature)
+		creature.ingest(sip, levels)
 		_add_to(_sip, sip)
 	elif Input.is_action_pressed("pour") and has_liquid:
-		var temperature := vessel.temperature()
+		var levels := vessel.levels()
 		var taken := vessel.take(pour_rate * delta)
-		spills.add(_pour_point(), taken, 1.0, temperature)
+		spills.add(_pour_point(), taken, 1.0, levels)
 		_add_to(_poured, taken)
 	else:
 		_finish_actions()
