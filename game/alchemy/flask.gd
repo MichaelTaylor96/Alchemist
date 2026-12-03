@@ -1,39 +1,46 @@
 class_name Flask
 extends Resource
-## A container that holds a mix of ingredients, measured by volume in millilitres.
-## Any forms can be mixed in the same flask.
+## A container made of one or more chambers. Every flask has a single chamber
+## for now. Flask modifications (dividers, fuses) will add more later.
 
-## The most volume this flask can hold, in mL.
-@export var capacity: float = 100.0
-## Which ingredients are inside, and how many mL of each.
-@export var contents: Dictionary[Ingredient, float] = {}
+@export var chambers: Array[Chamber] = []
 
 
-## Total volume currently inside, in mL.
-func total() -> float:
+## Makes a flask with one empty chamber of the given capacity in mL.
+static func create(capacity: float) -> Flask:
+	var flask := Flask.new()
+	flask.add_chamber(capacity)
+	return flask
+
+
+func add_chamber(capacity: float) -> Chamber:
+	var chamber := Chamber.new()
+	chamber.capacity = capacity
+	# Any change inside a chamber counts as a change to the flask.
+	chamber.changed.connect(emit_changed)
+	chambers.append(chamber)
+	emit_changed()
+	return chamber
+
+
+## Total capacity of all chambers, in mL.
+func capacity() -> float:
 	var sum := 0.0
-	for volume in contents.values():
-		sum += volume
+	for chamber in chambers:
+		sum += chamber.capacity
 	return sum
 
 
-func free_space() -> float:
-	return maxf(capacity - total(), 0.0)
+## Total volume in all chambers, in mL.
+func total() -> float:
+	var sum := 0.0
+	for chamber in chambers:
+		sum += chamber.total()
+	return sum
 
 
 func is_empty() -> bool:
-	return contents.is_empty()
-
-
-## Pours up to `volume` mL of an ingredient in. Returns how much actually fit.
-func add(ingredient: Ingredient, volume: float) -> float:
-	var added := minf(volume, free_space())
-	if added > 0.0:
-		contents[ingredient] = contents.get(ingredient, 0.0) + added
-		emit_changed()
-	return added
-
-
-func clear() -> void:
-	contents.clear()
-	emit_changed()
+	for chamber in chambers:
+		if not chamber.is_empty():
+			return false
+	return true

@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/mixing/mixing_bench.gd" id="1_hmtm5"]
+
+[node name="MixingBench" type="CanvasLayer" unique_id=675157359]
+process_mode = 3
+layer = 10
+script = ExtResource("1_hmtm5")
+
+[node name="Canvas" type="Control" parent="." unique_id=290210742]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Title" type="Label" parent="Canvas" unique_id=110338479]
+layout_mode = 0
+offset_top = 12.0
+offset_right = 640.0
+offset_bottom = 35.0
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+text = "Mixing bench"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="PrevButton" type="Button" parent="Canvas" unique_id=2146592252]
+layout_mode = 0
+offset_left = 250.0
+offset_top = 262.0
+offset_right = 270.0
+offset_bottom = 280.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 10
+text = "<"
+
+[node name="FlaskLabel" type="Label" parent="Canvas" unique_id=460946577]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 264.0
+offset_right = 370.0
+offset_bottom = 287.0
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="NextButton" type="Button" parent="Canvas" unique_id=1749046405]
+layout_mode = 0
+offset_left = 370.0
+offset_top = 262.0
+offset_right = 390.0
+offset_bottom = 280.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 10
+text = ">"
+
+[node name="EmptyButton" type="Button" parent="Canvas" unique_id=2106810756]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 190.0
+offset_right = 460.0
+offset_bottom = 208.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 10
+text = "Empty"
+
+[node name="InfoLabel" type="Label" parent="Canvas" unique_id=935629525]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 90.0
+offset_right = 244.0
+offset_bottom = 270.0
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+autowrap_mode = 3
+
+[node name="ContentsLabel" type="Label" parent="Canvas" unique_id=514162227]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 90.0
+offset_right = 616.0
+offset_bottom = 270.0
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+autowrap_mode = 3
