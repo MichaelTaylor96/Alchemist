@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://game/world/brazier.tscn" id="13_brazier"]
 [ext_resource type="PackedScene" path="res://game/world/ice_block.tscn" id="14_ice"]
 [ext_resource type="PackedScene" path="res://game/creatures/test_dummy.tscn" id="15_dummy"]
+[ext_resource type="Script" path="res://game/debug/sandbox_panel.gd" id="16_sandbox"]
 
 [node name="TestRoom" type="Node2D" unique_id=1345611646]
 y_sort_enabled = true
@@ -74,3 +75,10 @@ hands = NodePath("../Player/VesselHands")
 creature = NodePath("../Player/Creature")
 
 [node name="EventLogView" parent="." unique_id=1229889412 instance=ExtResource("9_r0oq5")]
+
+[node name="SandboxPanel" type="CanvasLayer" parent="." node_paths=PackedStringArray("inventory", "spills", "grid", "reactions")]
+script = ExtResource("16_sandbox")
+inventory = NodePath("../Player/Inventory")
+spills = NodePath("../Spills")
+grid = NodePath("../WorldGrid")
+reactions = NodePath("../Reactions")

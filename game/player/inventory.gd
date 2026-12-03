@@ -39,6 +39,12 @@ func reset() -> void:
 	changed.emit()
 
 
+## Fills the pouch back up to its starting amounts, leaving the vessels alone.
+func refill() -> void:
+	ingredients = starting_ingredients.duplicate()
+	changed.emit()
+
+
 ## Takes a vessel away for good, for example when it's thrown.
 func remove_vessel(vessel: Vessel) -> void:
 	vessels.erase(vessel)
