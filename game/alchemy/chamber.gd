@@ -1,6 +1,6 @@
 class_name Chamber
 extends Resource
-## One compartment of a flask. Holds a mix of ingredients, by volume in mL.
+## One compartment of a vessel. Holds a mix of ingredients, by volume in mL.
 ## Any forms can be mixed in the same chamber.
 
 ## The most volume this chamber can hold, in mL.

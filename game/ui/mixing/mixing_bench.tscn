@@ -35,7 +35,7 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 10
 text = "<"
 
-[node name="FlaskLabel" type="Label" parent="Canvas" unique_id=460946577]
+[node name="VesselLabel" type="Label" parent="Canvas" unique_id=460946577]
 layout_mode = 0
 offset_left = 270.0
 offset_top = 264.0

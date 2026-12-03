@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## The mixing bench: a screen where you hand-pour ingredients from bottles on a
-## shelf into a flask. Tab (the toggle_mixing action) opens and closes it, and
+## shelf into a vessel (a flask, for now). Tab (the toggle_mixing action) opens and closes it, and
 ## the game world pauses while it's open.
 ##
 ## The bench itself (bottles, flask, stream, splashes) is drawn in code by
@@ -8,7 +8,7 @@ extends CanvasLayer
 
 ## Pour speed while a bottle is held, in mL per second.
 @export var pour_rate: float = 25.0
-## The inventory whose pouch and flasks the bench uses.
+## The inventory whose pouch and vessels the bench uses.
 @export var inventory: Inventory
 
 # Layout in screen pixels. The game renders at 640x360.
@@ -22,7 +22,7 @@ const BOTTLE_GAP := 16.0
 const BOTTLE_FULL_ML := 250.0
 const GLASS := Color(0.85, 0.92, 1.0, 0.8)
 
-var flask_index := 0
+var vessel_index := 0
 ## The bottle being held down, or null.
 var pouring: Ingredient = null
 ## The bottle under the mouse, or null.
@@ -37,7 +37,7 @@ var time := 0.0
 var drops: Array[Dictionary] = []
 
 @onready var canvas: Control = $Canvas
-@onready var flask_label: Label = $Canvas/FlaskLabel
+@onready var vessel_label: Label = $Canvas/VesselLabel
 @onready var info_label: Label = $Canvas/InfoLabel
 @onready var contents_label: Label = $Canvas/ContentsLabel
 
@@ -47,9 +47,9 @@ func _ready() -> void:
 	canvas.draw.connect(_draw_bench)
 	canvas.gui_input.connect(_on_canvas_input)
 	inventory.changed.connect(_refresh_labels)
-	$Canvas/PrevButton.pressed.connect(_switch_flask.bind(-1))
-	$Canvas/NextButton.pressed.connect(_switch_flask.bind(1))
-	$Canvas/EmptyButton.pressed.connect(func(): inventory.empty_flask(_flask()))
+	$Canvas/PrevButton.pressed.connect(_switch_vessel.bind(-1))
+	$Canvas/NextButton.pressed.connect(_switch_vessel.bind(1))
+	$Canvas/EmptyButton.pressed.connect(func(): inventory.empty_vessel(_vessel()))
 	_refresh_labels()
 
 
@@ -96,17 +96,17 @@ func _on_canvas_input(event: InputEvent) -> void:
 		pouring = _bottle_at(event.position) if event.pressed else null
 
 
-func _flask() -> Flask:
-	return inventory.flasks[flask_index]
+func _vessel() -> Vessel:
+	return inventory.vessels[vessel_index]
 
 
-## The chamber being poured into. Flasks only have one chamber for now.
+## The chamber being poured into. Vessels only have one chamber for now.
 func _chamber() -> Chamber:
-	return _flask().chambers[0]
+	return _vessel().chambers[0]
 
 
-func _switch_flask(step: int) -> void:
-	flask_index = posmod(flask_index + step, inventory.flasks.size())
+func _switch_vessel(step: int) -> void:
+	vessel_index = posmod(vessel_index + step, inventory.vessels.size())
 	shown_color = _chamber().mixed_color()
 	_refresh_labels()
 
@@ -150,8 +150,8 @@ func _update_drops(delta: float) -> void:
 
 
 func _refresh_labels() -> void:
-	var flask := _flask()
-	flask_label.text = "Flask %d of %d" % [flask_index + 1, inventory.flasks.size()]
+	var vessel := _vessel()
+	vessel_label.text = "%s %d of %d" % [vessel.kind_name(), vessel_index + 1, inventory.vessels.size()]
 
 	var lines: PackedStringArray = []
 	var chamber := _chamber()
@@ -160,7 +160,7 @@ func _refresh_labels() -> void:
 	if lines.is_empty():
 		lines.append("Empty")
 	lines.append("")
-	lines.append("%s of %s" % [Volume.format(flask.total()), Volume.format(flask.capacity())])
+	lines.append("%s of %s" % [Volume.format(vessel.total()), Volume.format(vessel.capacity())])
 	contents_label.text = "\n".join(lines)
 
 	if hovered:
