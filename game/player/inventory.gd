@@ -23,6 +23,7 @@ var vessels: Array[Vessel] = []
 
 
 func _ready() -> void:
+	add_to_group("hosts")
 	reset()
 
 
@@ -89,3 +90,22 @@ func empty_vessel(vessel: Vessel) -> void:
 		for ingredient in chamber.contents:
 			add_ingredient(ingredient, chamber.contents[ingredient])
 		chamber.clear()
+
+
+# --- Host -------------------------------------------------------------------
+# The vessels you carry are a host too, so a flask warms up slowly if you
+# stand by a fire. The pouch isn't: its ingredients stay at room temperature.
+
+## Carried vessels take on the air's temperature slowly.
+var heat_coupling := 0.05
+
+
+func host_chambers() -> Array[Chamber]:
+	var list: Array[Chamber] = []
+	for vessel in vessels:
+		list.append_array(vessel.chambers)
+	return list
+
+
+func host_position() -> Vector2:
+	return get_parent().global_position

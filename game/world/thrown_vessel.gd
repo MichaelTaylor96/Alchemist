@@ -62,9 +62,10 @@ func _shatter(at: Vector2) -> void:
 	position = at
 	_height = 0.0
 	_burst_color = vessel.mixed_color() if not vessel.is_empty() else Color(0.85, 0.92, 1.0)
+	var temperature := vessel.temperature()
 	var contents := vessel.take(vessel.total())
 	if not contents.is_empty():
-		spills.add(at, contents, 1.8)
+		spills.add(at, contents, 1.8, temperature)
 	var what := EventLog.describe(contents) if not contents.is_empty() else "it was empty"
 	EventLog.add("%s shattered: %s" % [vessel.kind_name(), what])
 	_burst = 0.0

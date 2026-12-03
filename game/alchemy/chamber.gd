@@ -7,6 +7,8 @@ extends Resource
 @export var capacity: float = 100.0
 ## Which ingredients are inside, and how many mL of each.
 @export var contents: Dictionary[Ingredient, float] = {}
+## How hot the contents are, in °C.
+@export var temperature: float = Heat.AMBIENT
 
 
 ## Total volume currently inside, in mL.
@@ -25,13 +27,35 @@ func is_empty() -> bool:
 	return contents.is_empty()
 
 
+## How much heat it takes to warm everything inside by 1 °C. See Heat.
+func heat_capacity() -> float:
+	var sum := 0.0
+	for ingredient in contents:
+		sum += contents[ingredient] * ingredient.heat_capacity
+	return sum
+
+
 ## Pours up to `volume` mL of an ingredient in. Returns how much actually fit.
-func add(ingredient: Ingredient, volume: float) -> float:
+## What's poured in is at `at_temperature`, and the chamber's temperature
+## becomes the mix of the two.
+func add(ingredient: Ingredient, volume: float, at_temperature := Heat.AMBIENT) -> float:
 	var added := minf(volume, free_space())
 	if added > 0.0:
+		var old_capacity := heat_capacity()
+		var new_capacity := added * ingredient.heat_capacity
+		if old_capacity + new_capacity > 0.0:
+			temperature = (temperature * old_capacity + at_temperature * new_capacity) / (old_capacity + new_capacity)
 		contents[ingredient] = contents.get(ingredient, 0.0) + added
 		emit_changed()
 	return added
+
+
+## Adds heat to the contents, or removes it if `heat` is negative.
+## Does nothing to an empty chamber.
+func add_heat(heat: float) -> void:
+	var capacity_now := heat_capacity()
+	if capacity_now > 0.0:
+		temperature += heat / capacity_now
 
 
 ## Removes up to `volume` mL, taking the same share of every ingredient, the
@@ -48,12 +72,15 @@ func take(volume: float) -> Dictionary[Ingredient, float]:
 		contents[ingredient] -= amount
 		if contents[ingredient] < 0.01:
 			contents.erase(ingredient)
+	if contents.is_empty():
+		temperature = Heat.AMBIENT
 	emit_changed()
 	return taken
 
 
 func clear() -> void:
 	contents.clear()
+	temperature = Heat.AMBIENT
 	emit_changed()
 
 

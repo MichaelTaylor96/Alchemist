@@ -11,8 +11,9 @@ func _enter_tree() -> void:
 
 ## Puts ingredients on the ground at a point. Liquids and powders join a
 ## nearby spill (or start a new one); gases form a cloud.
-## `spread` makes the spill cover more ground, for splashes.
-func add(at: Vector2, amounts: Dictionary[Ingredient, float], spread := 1.0) -> void:
+## `spread` makes the spill cover more ground, for splashes. `temperature` is
+## how hot the ingredients are as they land.
+func add(at: Vector2, amounts: Dictionary[Ingredient, float], spread := 1.0, temperature := Heat.AMBIENT) -> void:
 	var settled: Dictionary[Ingredient, float] = {}
 	var gas: Dictionary[Ingredient, float] = {}
 	for ingredient in amounts:
@@ -28,7 +29,7 @@ func add(at: Vector2, amounts: Dictionary[Ingredient, float], spread := 1.0) -> 
 			add_child(spill)
 		spill.spread = maxf(spill.spread, spread)
 		for ingredient in settled:
-			spill.chamber.add(ingredient, settled[ingredient])
+			spill.chamber.add(ingredient, settled[ingredient], temperature)
 	if not gas.is_empty():
 		var cloud: GasCloud = _find_near(at, GasCloud)
 		if cloud == null:
@@ -36,7 +37,7 @@ func add(at: Vector2, amounts: Dictionary[Ingredient, float], spread := 1.0) -> 
 			cloud.position = at
 			add_child(cloud)
 		for ingredient in gas:
-			cloud.chamber.add(ingredient, gas[ingredient])
+			cloud.chamber.add(ingredient, gas[ingredient], temperature)
 
 
 ## Removes every spill and cloud.

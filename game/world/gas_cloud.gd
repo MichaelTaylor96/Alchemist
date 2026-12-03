@@ -11,6 +11,7 @@ var _drift := Vector2.from_angle(randf() * TAU) * 4.0
 
 
 func _init() -> void:
+	add_to_group("hosts")
 	chamber.capacity = INF
 	# Topping a cloud up keeps it around longer.
 	chamber.changed.connect(func(): age = 0.0)
@@ -36,3 +37,20 @@ func _draw() -> void:
 	for i in 5:
 		var offset := Vector2.from_angle(i * TAU / 5.0 + age * 0.4) * r * 0.4
 		draw_circle(offset, r * 0.6, color)
+
+
+# --- Host -------------------------------------------------------------------
+# A host is anything in the "hosts" group. Reactions trades heat between each
+# host's chambers and the world grid cell it's standing in.
+
+## How quickly it takes on its cell's temperature: the share of the way it
+## moves toward an even temperature each tick, from 0 to 1.
+var heat_coupling := 0.5
+
+
+func host_chambers() -> Array[Chamber]:
+	return [chamber]
+
+
+func host_position() -> Vector2:
+	return global_position
