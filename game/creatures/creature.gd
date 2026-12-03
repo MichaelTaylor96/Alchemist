@@ -20,6 +20,12 @@ const BURNING_ABOVE := 60.0
 const FROZEN_BELOW := -5.0
 ## Health lost per second while Burning.
 const BURN_DAMAGE := 8.0
+## Charge under a creature above this shocks it.
+const SHOCK_ABOVE := 50.0
+## Damage from being shocked, once each time it starts.
+const SHOCK_DAMAGE := 10.0
+## How long a shock stuns, in seconds.
+const SHOCK_TIME := 0.6
 ## mL per second breathed in from a gas cloud you're standing in.
 const BREATH_RATE := 5.0
 ## Roughly how wide the body is, in pixels. A gas cloud this close counts as
@@ -47,7 +53,7 @@ var _down := false
 ## Creatures that can move check this. The Player's speed uses it.
 var can_move: bool:
 	get:
-		return not statuses.has(Status.Kind.ASLEEP)
+		return not statuses.has(Status.Kind.ASLEEP) and not statuses.has(Status.Kind.SHOCKED)
 
 
 func _enter_tree() -> void:
@@ -152,6 +158,9 @@ func react_tick(grid: WorldGrid, tick: float) -> void:
 	body_temperature += (target - body_temperature) * temperature_drift
 
 	_update_statuses(tick)
+	if grid.charge_at(at) > SHOCK_ABOVE and not statuses.has(Status.Kind.SHOCKED):
+		add_status(Status.Kind.SHOCKED, SHOCK_TIME)
+		hurt(SHOCK_DAMAGE)
 	changed.emit()
 
 

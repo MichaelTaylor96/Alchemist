@@ -6,7 +6,7 @@ extends Node
 ## Each tick:
 ## 1. Every host trades heat with the grid cell it's in, and with any other
 ##    host it's touching (a gas cloud over a puddle). Then heat spreads across
-##    the grid.
+##    the grid, and charge runs through conductive spills and fades.
 ## 2. Every rule of every ingredient in every host is checked. Rules that fire
 ##    use up some of their ingredient and apply their effect.
 ## 3. The events that happened since the last tick (such as a flask
@@ -88,6 +88,8 @@ func tick() -> void:
 			grid.exchange(chamber, at, host.heat_coupling)
 	_exchange_touching(hosts)
 	grid.step()
+	_mark_conductive(hosts)
+	grid.step_charge()
 	for host in hosts:
 		if host.has_method("react_tick"):
 			host.react_tick(grid, TICK)
@@ -103,6 +105,17 @@ func tick() -> void:
 	_since_full_log += TICK
 	if _since_log >= LOG_INTERVAL:
 		_flush_log(_since_full_log >= LOG_MAX_WAIT)
+
+
+## Marks the cells under spills that hold a conductive ingredient.
+func _mark_conductive(hosts: Array[Node]) -> void:
+	grid.clear_conductive()
+	for host in hosts:
+		if host is Spill:
+			for ingredient: Ingredient in host.chamber.contents:
+				if ingredient.conductive:
+					grid.mark_conductive(host.global_position, host.radius())
+					break
 
 
 ## Hosts in the world that overlap trade heat directly, so a cloud over a

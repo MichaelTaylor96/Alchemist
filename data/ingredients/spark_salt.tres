@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="Ingredient" format=3]
+
+[ext_resource type="Script" path="res://game/alchemy/rule.gd" id="1_kaoib"]
+[ext_resource type="Script" path="res://game/alchemy/effects/charge_effect.gd" id="2_i3avb"]
+[ext_resource type="Script" path="res://game/alchemy/triggers/aggravated_trigger.gd" id="3_hd4ma"]
+[ext_resource type="Script" path="res://game/alchemy/triggers/heated_trigger.gd" id="4_4hy3t"]
+[ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="5_86uop"]
+
+[sub_resource type="Resource" id="Resource_t5ovc"]
+script = ExtResource("2_i3avb")
+
+[sub_resource type="Resource" id="Resource_4ltpa"]
+script = ExtResource("3_hd4ma")
+
+[sub_resource type="Resource" id="Resource_edlp6"]
+script = ExtResource("1_kaoib")
+trigger = SubResource("Resource_4ltpa")
+effect = SubResource("Resource_t5ovc")
+uses_per_second = 0.0
+uses_share = 1.0
+
+[sub_resource type="Resource" id="Resource_tbejk"]
+script = ExtResource("2_i3avb")
+charge_per_ml = 10.0
+
+[sub_resource type="Resource" id="Resource_c3b0p"]
+script = ExtResource("4_4hy3t")
+above = 200.0
+
+[sub_resource type="Resource" id="Resource_7nafu"]
+script = ExtResource("1_kaoib")
+trigger = SubResource("Resource_c3b0p")
+effect = SubResource("Resource_tbejk")
+uses_per_second = 2.0
+
+[resource]
+script = ExtResource("5_86uop")
+display_name = "Spark Salt"
+description = "Placeholder. Yellow crystals that crackle. Releases a burst of charge when aggravated, and a steady charge above 200 °C."
+form = 2
+color = Color(0.95, 0.9, 0.35, 1)
+rules = Array[ExtResource("1_kaoib")]([SubResource("Resource_edlp6"), SubResource("Resource_7nafu")])
