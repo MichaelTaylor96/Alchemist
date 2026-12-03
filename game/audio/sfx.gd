@@ -39,11 +39,23 @@ func _ready() -> void:
 func stream(name: StringName) -> AudioStream:
 	if _cache.has(name):
 		return _cache[name]
-	var path := DIR + String(name) + ".wav"
 	var s: AudioStream = null
-	if ResourceLoader.exists(path):
-		s = load(path)
+	for ext in [".wav", ".ogg"]:
+		var path: String = DIR + String(name) + ext
+		if ResourceLoader.exists(path):
+			s = load(path)
+			break
 	_cache[name] = s
+	return s
+
+
+## Makes a music or ambience stream loop forever.
+func _looping(s: AudioStream) -> AudioStream:
+	if s is AudioStreamOggVorbis:
+		s.loop = true
+	elif s is AudioStreamWAV:
+		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		s.loop_end = int(s.get_length() * s.mix_rate)
 	return s
 
 
@@ -79,7 +91,7 @@ func music(name: StringName, volume_db := -8.0) -> void:
 	var s := stream(name)
 	if s == null or _music.stream == s:
 		return
-	_music.stream = s
+	_music.stream = _looping(s)
 	_music.volume_db = volume_db
 	_music.play()
 
@@ -88,7 +100,7 @@ func ambience(name: StringName, volume_db := -12.0) -> void:
 	var s := stream(name)
 	if s == null or _ambience.stream == s:
 		return
-	_ambience.stream = s
+	_ambience.stream = _looping(s)
 	_ambience.volume_db = volume_db
 	_ambience.play()
 

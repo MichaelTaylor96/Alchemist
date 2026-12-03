@@ -410,6 +410,25 @@ func _on_died() -> void:
 	tw.tween_callback(queue_free)
 
 
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+## A small health bar over enemies that have been hurt (the Rootwarden's is
+## on the HUD instead).
+func _draw() -> void:
+	if state == State.DEAD or kind == Kind.WARDEN or creature == null or creature.health >= creature.max_health:
+		return
+	var y := -34.0 if kind == Kind.SHAMBLER else -32.0
+	var w := 16.0
+	draw_rect(Rect2(-w / 2 - 1, y - 1, w + 2, 4), Color(0.03, 0.02, 0.03, 0.85))
+	draw_rect(Rect2(-w / 2, y, w * health_share(), 2), Color(0.85, 0.25, 0.2))
+	var x := -w / 2
+	for kind_ in creature.statuses:
+		draw_rect(Rect2(x, y - 4, 3, 2), Status.color_of(kind_))
+		x += 4
+
+
 ## Health as a share, for health bars.
 func health_share() -> float:
 	return creature.health / creature.max_health

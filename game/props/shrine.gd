@@ -27,7 +27,7 @@ func _ready() -> void:
 	_light = Fx.make_light(Color(1.0, 0.55, 0.25), 170.0, 1.6, true)
 	_light.position = Vector2(0, -40)
 	add_child(_light)
-	reach = 34.0
+	reach = 40.0
 
 
 func prompt() -> String:

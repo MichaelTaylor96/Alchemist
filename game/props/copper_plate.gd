@@ -4,13 +4,15 @@ extends Node2D
 ## OPEN_AT, it opens the rune gate. A puddle of something conductive running
 ## up to it carries a spark in.
 
-const OPEN_AT := 30.0
+const OPEN_AT := 8.0
 
 var _grid: WorldGrid
 var _light: PointLight2D
 
 
 func _ready() -> void:
+	# Copper conducts, so a puddle touching the plate's tile wires it up.
+	add_to_group("conductors")
 	z_index = -4
 	var s := Sprite2D.new()
 	s.texture = load("res://assets/art/props/plate.png")

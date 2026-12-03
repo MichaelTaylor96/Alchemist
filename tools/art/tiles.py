@@ -159,7 +159,10 @@ def wall_top(seed):
     rng = np.random.default_rng(seed + 600)
     n = value_noise(T, T, 2, seed + 17, octaves=3)
     h = 0.5 + n * 0.5
-    col = quantize(0.1 + n * 0.55, [R["stone"][1], R["stone"][2], R["moss"][1], R["moss"][2], R["moss"][3]], dither=0.8)
+    col = quantize(0.15 + n * 0.6, [R["stone"][2], R["stone"][3], R["stone"][4], R["moss"][2], R["moss"][3]], dither=0.4)
+    # a worn edge all round so separate wall tiles read as one wall top
+    col[0, :] = R["stone"][5]
+    col[:, 0] = R["stone"][4]
     for _ in range(6):
         x, y = rng.integers(0, T), rng.integers(0, T)
         col[y, x] = R["grass"][3]

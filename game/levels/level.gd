@@ -55,6 +55,8 @@ func _ready() -> void:
 	_build_player_and_ui()
 	_build_atmosphere()
 	Game.in_chapter = true
+	if Game.checkpoint == start_position:
+		_intro()
 	Sfx.music(&"music_gloamwood")
 	Sfx.ambience(&"amb_forest")
 
@@ -117,6 +119,10 @@ func _make_tileset() -> TileSet:
 	var h := TILE / 2.0
 	var square := PackedVector2Array([Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)])
 	var lip := PackedVector2Array([Vector2(-h, -h), Vector2(h, -h), Vector2(h, -h + 5), Vector2(-h, -h + 5)])
+	# Ruin wall tops block light with a cross through the middle of the tile,
+	# so the half facing a light is lit and walls still cast shadows.
+	var bar_h := PackedVector2Array([Vector2(-h, -2), Vector2(h, -2), Vector2(h, 2), Vector2(-h, 2)])
+	var bar_v := PackedVector2Array([Vector2(-2, -h), Vector2(2, -h), Vector2(2, h), Vector2(-2, h)])
 	for r in 8:
 		for c in 4:
 			var coords := Vector2i(c, r)
@@ -125,10 +131,16 @@ func _make_tileset() -> TileSet:
 			if r >= Row.WALL_FACE:
 				td.add_collision_polygon(0)
 				td.set_collision_polygon_points(0, 0, square)
-				var occ := OccluderPolygon2D.new()
-				occ.polygon = square if r == Row.WALL_TOP or r == Row.THICKET_TOP else lip
-				td.set_occluder_polygons_count(0, 1)
-				td.set_occluder_polygon(0, 0, occ)
+				var shapes: Array[PackedVector2Array] = []
+				match r:
+					Row.THICKET_TOP: shapes = [square]
+					Row.WALL_TOP: shapes = [bar_h, bar_v]
+					_: shapes = [lip]
+				td.set_occluder_polygons_count(0, shapes.size())
+				for i in shapes.size():
+					var occ := OccluderPolygon2D.new()
+					occ.polygon = shapes[i]
+					td.set_occluder_polygon(0, i, occ)
 	return ts
 
 
@@ -361,6 +373,13 @@ func _build_player_and_ui() -> void:
 	bench_ui.require_station = true
 	add_child(bench_ui)
 	add_child(PauseMenu.new())
+
+
+func _intro() -> void:
+	await get_tree().create_timer(1.2).timeout
+	Game.notify("The Gloamwood. Somewhere beyond it waits the Phoenix Ember.", Color(0.95, 0.85, 0.6))
+	await get_tree().create_timer(3.5).timeout
+	Game.notify("Read the notes by the camp, and gather what grows here.", Color(0.85, 0.8, 0.7))
 
 
 # ---------------------------------------------------------------- atmosphere
