@@ -1,7 +1,8 @@
 class_name ThrownVessel
 extends Node2D
 ## A vessel flying through the air after a throw. It travels in an arc to its
-## target and shatters when it lands, or earlier if it hits a wall.
+## target and shatters when it lands, or earlier if it hits a wall or is caught
+## in an explosion. Shattering aggravates what was inside.
 
 ## Ground speed, in pixels per second.
 const SPEED := 180.0
@@ -33,6 +34,13 @@ func launch(thrown: Vessel, from: Vector2, to: Vector2, spill_layer: Spills, thr
 	_peak = 8.0 + distance * 0.3
 	_exclude = [thrower.get_rid()]
 	z_index = 2
+	add_to_group("thrown_vessels")
+
+
+## Breaks the vessel where it is now, if it hasn't already broken.
+func shatter() -> void:
+	if _burst < 0.0:
+		_shatter(position)
 
 
 func _physics_process(delta: float) -> void:
@@ -65,7 +73,10 @@ func _shatter(at: Vector2) -> void:
 	var temperature := vessel.temperature()
 	var contents := vessel.take(vessel.total())
 	if not contents.is_empty():
-		spills.add(at, contents, 1.8, temperature)
+		var reactions: Reactions = get_tree().get_first_node_in_group("reactions")
+		for host in spills.add(at, contents, 1.8, temperature):
+			if reactions:
+				reactions.notify(host, &"aggravated")
 	var what := EventLog.describe(contents) if not contents.is_empty() else "it was empty"
 	EventLog.add("%s shattered: %s" % [vessel.kind_name(), what])
 	_burst = 0.0

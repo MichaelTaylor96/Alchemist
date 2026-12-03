@@ -9,7 +9,7 @@ extends Node
 
 ## How much heat a cell holds per °C, as if it were this many mL of a
 ## heat-capacity-1 ingredient. See Heat.
-const CELL_HEAT_CAPACITY := 100.0
+const CELL_HEAT_CAPACITY := 10.0
 
 ## The walls of the level. The grid covers their area, and their cells are solid.
 @export var walls: TileMapLayer

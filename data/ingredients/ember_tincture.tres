@@ -1,9 +1,41 @@
 [gd_resource type="Resource" script_class="Ingredient" format=3]
 
+[ext_resource type="Script" path="res://game/alchemy/rule.gd" id="1_1sxls"]
 [ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="1_lba6k"]
+[ext_resource type="Script" path="res://game/alchemy/effects/heat_effect.gd" id="2_45i5s"]
+[ext_resource type="Script" path="res://game/alchemy/triggers/heated_trigger.gd" id="3_rnsnh"]
+[ext_resource type="Script" path="res://game/alchemy/triggers/aggravated_trigger.gd" id="4_equ75"]
+
+[sub_resource type="Resource" id="Resource_1sxls"]
+script = ExtResource("2_45i5s")
+heat_per_ml = 600.0
+
+[sub_resource type="Resource" id="Resource_45i5s"]
+script = ExtResource("3_rnsnh")
+
+[sub_resource type="Resource" id="Resource_rnsnh"]
+script = ExtResource("1_1sxls")
+trigger = SubResource("Resource_45i5s")
+effect = SubResource("Resource_1sxls")
+uses_per_second = 5.0
+
+[sub_resource type="Resource" id="Resource_equ75"]
+script = ExtResource("2_45i5s")
+heat_per_ml = 150.0
+
+[sub_resource type="Resource" id="Resource_3sp31"]
+script = ExtResource("4_equ75")
+
+[sub_resource type="Resource" id="Resource_vsmxx"]
+script = ExtResource("1_1sxls")
+trigger = SubResource("Resource_3sp31")
+effect = SubResource("Resource_equ75")
+uses_per_second = 0.0
+uses_share = 0.25
 
 [resource]
 script = ExtResource("1_lba6k")
 display_name = "Ember Tincture"
-description = "Placeholder. A warm orange liquid. Intended: produces heat when aggravated."
+description = "Placeholder. A warm orange liquid. Flares up when aggravated, and keeps burning while it's hotter than 50 °C."
 color = Color(0.9, 0.35, 0.15, 1)
+rules = Array[ExtResource("1_1sxls")]([SubResource("Resource_rnsnh"), SubResource("Resource_vsmxx")])
