@@ -1,23 +1,36 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/player/player.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/placeholder/player.png" id="2_sprite"]
+[ext_resource type="Script" path="res://game/player/inventory.gd" id="3_anr75"]
+[ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="4_epvkq"]
+[ext_resource type="Resource" path="res://data/ingredients/ember_tincture.tres" id="5_5ghna"]
+[ext_resource type="Resource" path="res://data/ingredients/marsh_vapor.tres" id="6_j0mij"]
+[ext_resource type="Resource" path="res://data/ingredients/rime_dust.tres" id="7_gb4gm"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 6)
 
-[node name="Player" type="CharacterBody2D"]
+[node name="Player" type="CharacterBody2D" unique_id=1970984848]
 motion_mode = 1
 script = ExtResource("1_script")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=448673958]
 texture = ExtResource("2_sprite")
 offset = Vector2(0, -10)
 hframes = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=314510054]
 position = Vector2(0, -1)
 shape = SubResource("RectangleShape2D_feet")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1904302615]
 position_smoothing_enabled = true
+
+[node name="Inventory" type="Node" parent="." unique_id=2000246737]
+script = ExtResource("3_anr75")
+starting_ingredients = Dictionary[ExtResource("4_epvkq"), int]({
+ExtResource("5_5ghna"): 4,
+ExtResource("6_j0mij"): 2,
+ExtResource("7_gb4gm"): 3
+})

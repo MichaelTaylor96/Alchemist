@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/debug/inventory_readout.gd" id="1_ylnfj"]
+
+[node name="InventoryReadout" type="CanvasLayer" unique_id=1712179169]
+script = ExtResource("1_ylnfj")
+
+[node name="Label" type="Label" parent="." unique_id=1914184344]
+offset_left = 6.0
+offset_top = 4.0
+offset_right = 6.0
+offset_bottom = 4.0
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3

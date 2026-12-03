@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Ingredient" format=3]
+
+[ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="1_lba6k"]
+
+[resource]
+script = ExtResource("1_lba6k")
+display_name = "Ember Tincture"
+description = "Placeholder. A warm orange liquid. Intended: produces heat when aggravated."
+color = Color(0.9, 0.35, 0.15, 1)
