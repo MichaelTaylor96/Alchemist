@@ -2,7 +2,7 @@ class_name VesselHands
 extends Node2D
 ## How the player uses vessels in the world:
 ## - 1-3 select a vessel
-## - hold Q to drink from it
+## - hold Q to drink from it (it goes into the player's Creature stomach)
 ## - hold right-click to pour it on the ground in front of you
 ## - left-click to throw it at the mouse, where it shatters
 ## It also draws the aiming marker and the pouring stream.
@@ -27,6 +27,7 @@ var _sip: Dictionary[Ingredient, float] = {}
 var _poured: Dictionary[Ingredient, float] = {}
 
 @onready var player: Player = get_parent()
+@onready var creature: Creature = player.get_node("Creature")
 ## Where poured and splashed ingredients go: the level's Spills node.
 @onready var spills: Spills = get_tree().get_first_node_in_group("spills")
 
@@ -53,7 +54,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_finish_actions()
 			selected_index = i
 			selection_changed.emit(i)
-	if event.is_action_pressed("throw"):
+	if event.is_action_pressed("throw") and creature.can_move:
 		_throw()
 
 
@@ -61,8 +62,14 @@ func _process(delta: float) -> void:
 	var vessel := selected()
 	var has_liquid := vessel != null and not vessel.is_empty()
 
+	if not creature.can_move:
+		has_liquid = false  # Asleep: no drinking or pouring.
+
 	if Input.is_action_pressed("drink") and has_liquid:
-		_add_to(_sip, vessel.take(drink_rate * delta))
+		var temperature := vessel.temperature()
+		var sip := vessel.take(drink_rate * delta)
+		creature.ingest(sip, temperature)
+		_add_to(_sip, sip)
 	elif Input.is_action_pressed("pour") and has_liquid:
 		var temperature := vessel.temperature()
 		var taken := vessel.take(pour_rate * delta)

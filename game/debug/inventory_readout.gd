@@ -2,8 +2,9 @@ extends CanvasLayer
 ## Lists the player's pouch and vessels in the corner of the screen.
 ## Press F1 (the toggle_debug action) to show or hide it.
 ## It also shows each vessel's temperature and the temperature where you stand.
-## F2 (debug_reset) restores the starting pouch and flasks, clears spills and
-## puts the world grid back to room temperature.
+## It also shows the player's health, body temperature, statuses and stomach.
+## F2 (debug_reset) restores the starting pouch and flasks, clears spills,
+## puts the world grid back to room temperature and heals every creature.
 
 ## The inventory to display, picked in the Inspector.
 @export var inventory: Inventory
@@ -34,7 +35,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			spills.clear()
 		if grid:
 			grid.reset()
-		EventLog.add("Debug: reset pouch, flasks, spills and heat")
+		for creature: Creature in get_tree().get_nodes_in_group("creatures"):
+			creature.reset()
+		EventLog.add("Debug: reset pouch, flasks, spills, heat and creatures")
 
 
 func _process(delta: float) -> void:
@@ -56,9 +59,15 @@ func _refresh() -> void:
 	for i in inventory.vessels.size():
 		var vessel := inventory.vessels[i]
 		lines.append("  %d. %s: %s" % [i + 1, vessel.kind_name(), _describe(vessel)])
+	var player: Node2D = inventory.get_parent()
 	if grid:
-		var player: Node2D = inventory.get_parent()
 		lines.append("Ground here: %s" % Heat.format(grid.temperature_at(player.global_position)))
+	var creature: Creature = player.get_node_or_null("Creature")
+	if creature:
+		lines.append("You: health %d, body %s" % [ceili(creature.health), Heat.format(creature.body_temperature)])
+		for kind in creature.statuses:
+			lines.append("  %s (%.1f s)" % [Status.name_of(kind), creature.statuses[kind]])
+		lines.append("  Stomach: %s" % (EventLog.describe(creature.stomach.contents) if not creature.stomach.is_empty() else "empty"))
 	label.text = "\n".join(lines)
 
 

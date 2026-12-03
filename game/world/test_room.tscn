@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://game/debug/heat_overlay.gd" id="12_overlay"]
 [ext_resource type="PackedScene" path="res://game/world/brazier.tscn" id="13_brazier"]
 [ext_resource type="PackedScene" path="res://game/world/ice_block.tscn" id="14_ice"]
+[ext_resource type="PackedScene" path="res://game/creatures/test_dummy.tscn" id="15_dummy"]
 
 [node name="TestRoom" type="Node2D" unique_id=1345611646]
 y_sort_enabled = true
@@ -44,6 +45,15 @@ position = Vector2(232, 280)
 [node name="IceBlock" parent="." instance=ExtResource("14_ice")]
 position = Vector2(440, 280)
 
+[node name="Dummy 1" parent="." instance=ExtResource("15_dummy")]
+position = Vector2(296, 184)
+
+[node name="Dummy 2" parent="." instance=ExtResource("15_dummy")]
+position = Vector2(360, 184)
+
+[node name="Dummy 3" parent="." instance=ExtResource("15_dummy")]
+position = Vector2(560, 360)
+
 [node name="Player" parent="." unique_id=495669299 instance=ExtResource("2_ij3k0")]
 position = Vector2(328, 264)
 
@@ -59,7 +69,8 @@ grid = NodePath("../WorldGrid")
 [node name="MixingBench" parent="." unique_id=1468052577 node_paths=PackedStringArray("inventory") instance=ExtResource("6_3hyxq")]
 inventory = NodePath("../Player/Inventory")
 
-[node name="Hud" parent="." unique_id=254145429 node_paths=PackedStringArray("hands") instance=ExtResource("8_iahpi")]
+[node name="Hud" parent="." unique_id=254145429 node_paths=PackedStringArray("hands", "creature") instance=ExtResource("8_iahpi")]
 hands = NodePath("../Player/VesselHands")
+creature = NodePath("../Player/Creature")
 
 [node name="EventLogView" parent="." unique_id=1229889412 instance=ExtResource("9_r0oq5")]

@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/placeholder/dummy.png" id="1_tex"]
+[ext_resource type="Script" path="res://game/creatures/creature.gd" id="2_creature"]
+[ext_resource type="Script" path="res://game/creatures/creature_label.gd" id="3_label"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
+size = Vector2(10, 6)
+
+[node name="TestDummy" type="StaticBody2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+offset = Vector2(0, -10)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -1)
+shape = SubResource("RectangleShape2D_base")
+
+[node name="Creature" type="Node" parent="."]
+script = ExtResource("2_creature")
+
+[node name="CreatureLabel" type="Node2D" parent="." node_paths=PackedStringArray("creature")]
+position = Vector2(0, -30)
+script = ExtResource("3_label")
+creature = NodePath("../Creature")
