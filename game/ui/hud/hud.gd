@@ -168,7 +168,7 @@ func _draw_hud() -> void:
 		var a := clampf(14.0 - _hint_age, 0.0, 1.0) * clampf(_hint_age - 1.0, 0.0, 1.0)
 		var lines := UiTheme.CONTROLS_TEXT.split("\n")
 		for i in lines.size():
-			_text(Vector2(0, 250 + i * 10), lines[i], 8, Color(0.9, 0.85, 0.7, a * 0.9), SMALL, HORIZONTAL_ALIGNMENT_CENTER, 640)
+			_text(Vector2(0, 250 + i * 10), lines[i], 8, Color(0.9, 0.85, 0.7, a * 0.6), SMALL, HORIZONTAL_ALIGNMENT_CENTER, 640)
 
 
 func _draw_vitals() -> void:
