@@ -9,6 +9,7 @@ extends CanvasLayer
 ## - Erase: removes the spill, cloud or placed prop under the mouse.
 ##
 ## A box beside the mouse always shows every dial of whatever is under it.
+## "Edit ingredients…" opens the IngredientEditor on the left.
 ## P pauses and resumes (also while the panel is closed), the period key
 ## runs one reaction tick while paused, and the slider changes game speed.
 ## It runs even while the game is paused.
@@ -55,6 +56,8 @@ var _speed_label: Label
 var _speed: HSlider
 var _inspect: Label
 var _tip: PanelContainer
+## The ingredient editor, opened from the panel.
+var editor: IngredientEditor
 
 
 func _ready() -> void:
@@ -105,7 +108,8 @@ func _process(delta: float) -> void:
 	# Beside the mouse, kept on screen and clear of the panel.
 	var screen := get_viewport().get_visible_rect().size
 	var mouse := get_viewport().get_mouse_position()
-	_tip.visible = mouse.x < screen.x + _panel.offset_left
+	_tip.visible = mouse.x < screen.x + _panel.offset_left \
+			and not (editor.visible and mouse.x < editor.offset_right)
 	var at := mouse + Vector2(10, 10)
 	at.x = minf(at.x, screen.x + _panel.offset_left - _tip.size.x - 2.0)
 	at.y = minf(at.y, screen.y - _tip.size.y - 2.0)
@@ -233,6 +237,23 @@ static func describe_chamber(chamber: Chamber) -> PackedStringArray:
 
 # --- Building the panel ---
 
+## The look shared by the sandbox panels: small text on a dark, solid box.
+static func make_theme() -> Theme:
+	var theme := Theme.new()
+	theme.default_font_size = 9
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.09, 0.09, 0.11, 0.96)
+	box.set_content_margin_all(4)
+	theme.set_stylebox("panel", "PanelContainer", box)
+	for state in ["normal", "hover", "pressed"]:
+		var button := StyleBoxFlat.new()
+		button.bg_color = {"normal": Color(0.2, 0.2, 0.26), "hover": Color(0.28, 0.28, 0.36),
+				"pressed": Color(0.35, 0.3, 0.2)}[state]
+		button.set_content_margin_all(3)
+		button.set_corner_radius_all(2)
+		theme.set_stylebox(state, "Button", button)
+	return theme
+
 func _load_ingredients() -> void:
 	_ingredients.clear()
 	var dir := DirAccess.open(INGREDIENT_FOLDER)
@@ -256,8 +277,7 @@ func _build() -> void:
 	_panel.offset_left = -190.0
 	_panel.offset_top = 22.0  # Below the HUD health line.
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var small := Theme.new()
-	small.default_font_size = 9
+	var small := SandboxPanel.make_theme()
 	_panel.theme = small
 	add_child(_panel)
 	var scroll := ScrollContainer.new()
@@ -304,6 +324,9 @@ func _build() -> void:
 	box.add_child(_speed)
 	_set_speed(1.0)
 
+	_heading(box, "Ingredients")
+	_button(box, "Edit ingredients…", func() -> void: editor.visible = not editor.visible)
+
 	_heading(box, "Reset")
 	_button(box, "Refill pouch", func() -> void:
 		inventory.refill()
@@ -318,6 +341,11 @@ func _build() -> void:
 		for creature: Creature in get_tree().get_nodes_in_group("creatures"):
 			creature.reset()
 		EventLog.add("Sandbox: reset creatures"))
+
+	editor = IngredientEditor.new()
+	editor.ingredients = _ingredients
+	editor.visible = false
+	add_child(editor)
 
 	# The inspect readout floats beside the mouse.
 	_tip = PanelContainer.new()
