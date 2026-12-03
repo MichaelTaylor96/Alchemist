@@ -29,8 +29,8 @@ position_smoothing_enabled = true
 
 [node name="Inventory" type="Node" parent="." unique_id=2000246737]
 script = ExtResource("3_anr75")
-starting_ingredients = Dictionary[ExtResource("4_epvkq"), int]({
-ExtResource("5_5ghna"): 4,
-ExtResource("6_j0mij"): 2,
-ExtResource("7_gb4gm"): 3
+starting_ingredients = Dictionary[ExtResource("4_epvkq"), float]({
+ExtResource("5_5ghna"): 200.0,
+ExtResource("6_j0mij"): 120.0,
+ExtResource("7_gb4gm"): 150.0
 })

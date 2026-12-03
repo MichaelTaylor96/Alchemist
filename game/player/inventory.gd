@@ -1,17 +1,23 @@
 class_name Inventory
 extends Node
 ## What the player carries: a pouch of ingredients and some flasks.
+## All amounts are volumes in millilitres.
 
 ## Emitted whenever the pouch or a flask changes.
 signal changed
 
-## The pouch's contents when the game starts, set in the Inspector.
-@export var starting_ingredients: Dictionary[Ingredient, int] = {}
-@export var flask_count: int = 3
-@export var flask_capacity: int = 5
+## Below this many mL, an ingredient counts as used up. Keeps tiny leftovers
+## from floating-point rounding out of the pouch.
+const EMPTY_THRESHOLD := 0.01
 
-## Ingredient -> units currently in the pouch.
-var ingredients: Dictionary[Ingredient, int] = {}
+## The pouch's contents when the game starts, in mL, set in the Inspector.
+@export var starting_ingredients: Dictionary[Ingredient, float] = {}
+@export var flask_count: int = 3
+## Capacity of each flask, in mL.
+@export var flask_capacity: float = 100.0
+
+## Ingredient -> mL currently in the pouch.
+var ingredients: Dictionary[Ingredient, float] = {}
 var flasks: Array[Flask] = []
 
 
@@ -25,24 +31,26 @@ func _ready() -> void:
 	changed.emit()
 
 
-func count(ingredient: Ingredient) -> int:
-	return ingredients.get(ingredient, 0)
+## How many mL of an ingredient are in the pouch.
+func volume_of(ingredient: Ingredient) -> float:
+	return ingredients.get(ingredient, 0.0)
 
 
-func add_ingredient(ingredient: Ingredient, units: int) -> void:
-	ingredients[ingredient] = count(ingredient) + units
+func add_ingredient(ingredient: Ingredient, volume: float) -> void:
+	ingredients[ingredient] = volume_of(ingredient) + volume
 	changed.emit()
 
 
-## Removes units from the pouch. Returns false, and changes nothing,
-## if there aren't enough.
-func take_ingredient(ingredient: Ingredient, units: int) -> bool:
-	var have := count(ingredient)
-	if have < units:
+## Removes a volume from the pouch. Returns false, and changes nothing,
+## if there isn't enough.
+func take_ingredient(ingredient: Ingredient, volume: float) -> bool:
+	var have := volume_of(ingredient)
+	if have + EMPTY_THRESHOLD < volume:
 		return false
-	if have == units:
+	var left := have - volume
+	if left < EMPTY_THRESHOLD:
 		ingredients.erase(ingredient)
 	else:
-		ingredients[ingredient] = have - units
+		ingredients[ingredient] = left
 	changed.emit()
 	return true
