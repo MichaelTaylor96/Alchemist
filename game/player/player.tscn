@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/player/player.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/placeholder/player.png" id="2_sprite"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/alchemist.png" id="2_sprite"]
+[ext_resource type="Script" path="res://game/fx/camera_rig.gd" id="17_cam"]
 [ext_resource type="Script" path="res://game/player/inventory.gd" id="3_anr75"]
 [ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="4_epvkq"]
 [ext_resource type="Resource" path="res://data/ingredients/ember_tincture.tres" id="5_5ghna"]
@@ -26,8 +27,9 @@ script = ExtResource("1_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=448673958]
 texture = ExtResource("2_sprite")
-offset = Vector2(0, -10)
+offset = Vector2(0, -11)
 hframes = 4
+vframes = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=314510054]
 position = Vector2(0, -1)
@@ -35,6 +37,7 @@ shape = SubResource("RectangleShape2D_feet")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1904302615]
 position_smoothing_enabled = true
+script = ExtResource("17_cam")
 
 [node name="Inventory" type="Node" parent="." unique_id=2000246737]
 script = ExtResource("3_anr75")

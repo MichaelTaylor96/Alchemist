@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/levels/level.gd" id="1_level"]
+[ext_resource type="Script" path="res://game/alchemy/ingredient.gd" id="2_ing"]
+[ext_resource type="Resource" path="res://data/ingredients/ember_tincture.tres" id="3_ember"]
+[ext_resource type="Resource" path="res://data/ingredients/marsh_vapor.tres" id="4_marsh"]
+
+[node name="Gloamwood" type="Node2D"]
+script = ExtResource("1_level")
+map_path = "res://game/levels/gloamwood.txt"
+starting_pouch = Dictionary[ExtResource("2_ing"), float]({
+ExtResource("3_ember"): 120.0,
+ExtResource("4_marsh"): 40.0
+})

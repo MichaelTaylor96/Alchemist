@@ -25,6 +25,7 @@ var selected_index := 0
 ## logged as one event when you let go, instead of once per frame.
 var _sip: Dictionary[Ingredient, float] = {}
 var _poured: Dictionary[Ingredient, float] = {}
+var _gulp := 0.0
 
 @onready var player: Player = get_parent()
 @onready var creature: Creature = player.get_node("Creature")
@@ -49,13 +50,24 @@ func selected() -> Vessel:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	for i in 3:
+	for i in 5:
 		if event.is_action_pressed("select_vessel_%d" % (i + 1)) and i < inventory.vessels.size():
 			_finish_actions()
 			selected_index = i
 			selection_changed.emit(i)
-	if event.is_action_pressed("throw") and creature.can_move:
+	if event.is_action_pressed("throw") and creature.can_move and not player.is_dead():
 		_throw()
+	if event is InputEventMouseButton and event.pressed and inventory.vessels.size() > 1:
+		var step := 0
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			step = 1
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			step = -1
+		if step != 0:
+			_finish_actions()
+			selected_index = posmod(selected_index + step, inventory.vessels.size())
+			selection_changed.emit(selected_index)
+			Sfx.ui(&"tick", -10.0)
 
 
 func _process(delta: float) -> void:
@@ -70,11 +82,17 @@ func _process(delta: float) -> void:
 		var sip := vessel.take(drink_rate * delta)
 		creature.ingest(sip, levels)
 		_add_to(_sip, sip)
+		_gulp -= delta
+		if _gulp <= 0.0:
+			_gulp = 0.35
+			Sfx.play(&"gulp", global_position, -6.0)
 	elif Input.is_action_pressed("pour") and has_liquid:
 		var levels := vessel.levels()
 		var taken := vessel.take(pour_rate * delta)
 		spills.add(_pour_point(), taken, 1.0, levels)
 		_add_to(_poured, taken)
+		if randf() < 0.5:
+			Fx.burst(&"pour", _pour_point(), vessel.mixed_color())
 	else:
 		_finish_actions()
 	queue_redraw()
@@ -99,6 +117,9 @@ func _throw() -> void:
 	var flying := ThrownVessel.new()
 	spills.add_sibling(flying)
 	flying.launch(vessel, global_position + Vector2(0, -6), _aim_point(), spills, player)
+	player.look_at_point(_aim_point())
+	Game.stats.thrown += 1
+	Sfx.play(&"throw", global_position, -4.0)
 	selected_index = clampi(selected_index, 0, maxi(inventory.vessels.size() - 1, 0))
 	selection_changed.emit(selected_index)
 
@@ -125,11 +146,30 @@ func _log(verb: String, amounts: Dictionary[Ingredient, float]) -> void:
 
 
 func _draw() -> void:
-	# Aiming marker for throws.
-	if selected() != null:
+	# Aiming: a dotted arc showing where a throw would land, tinted with
+	# what's in the flask.
+	var vessel := selected()
+	if vessel != null and not player.is_dead():
 		var aim := to_local(_aim_point())
-		draw_arc(aim, 4.0, 0.0, TAU, 16, Color(1, 1, 1, 0.6), 1.0)
-		draw_line(aim + Vector2(-2, 0), aim + Vector2(2, 0), Color(1, 1, 1, 0.6))
+		var start := Vector2(0, -6)
+		var dist := start.distance_to(aim)
+		var peak := 8.0 + dist * 0.3
+		var tint := vessel.mixed_color() if not vessel.is_empty() else Color(0.8, 0.9, 1.0)
+		var t0 := fmod(Time.get_ticks_msec() * 0.0015, 1.0)
+		for i in 12:
+			var t := (i + t0) / 12.0
+			var p := start.lerp(aim, t) + Vector2(0, -4.0 * peak * t * (1.0 - t))
+			draw_rect(Rect2(p.round(), Vector2.ONE), Color(tint.lightened(0.3), 0.25 + 0.5 * t))
+		var pulse := 4.0 + sin(Time.get_ticks_msec() * 0.008) * 0.8
+		draw_set_transform(aim, 0.0, Vector2(1.0, 0.55))
+		draw_arc(Vector2.ZERO, pulse, 0.0, TAU, 20, Color(tint.lightened(0.4), 0.8), 1.0)
+		draw_arc(Vector2.ZERO, pulse + 3.0, 0.0, TAU, 20, Color(tint, 0.25), 1.0)
+		draw_set_transform(Vector2.ZERO)
 	# Stream while pouring.
-	if not _poured.is_empty() and Input.is_action_pressed("pour"):
-		draw_line(Vector2(0, -8), to_local(_pour_point()), selected().mixed_color(), 2.0)
+	if not _poured.is_empty() and Input.is_action_pressed("pour") and vessel:
+		var c := vessel.mixed_color()
+		var from := Vector2(player.facing_vector().x * 4.0, -8)
+		var to := to_local(_pour_point())
+		var mid := from.lerp(to, 0.5) + Vector2(0, -3)
+		draw_polyline(PackedVector2Array([from, mid, to]), c.darkened(0.3), 3.0)
+		draw_polyline(PackedVector2Array([from, mid, to]), c, 1.0)

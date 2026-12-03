@@ -10,6 +10,9 @@ extends CanvasLayer
 @export var pour_rate: float = Volume.POUR_RATE
 ## The inventory whose pouch and vessels the bench uses.
 @export var inventory: Inventory
+## When true (in the chapter), Tab can't open the bench: you have to use an
+## alchemy bench in the world. It can still close it.
+@export var require_station := false
 
 # Layout in screen pixels. The game renders at 640x360.
 const FLASK_BODY := Rect2(290, 90, 60, 160)  # inside of the flask's glass
@@ -43,6 +46,8 @@ var drops: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	add_to_group("mixing_bench")
+	layer = 105
 	visible = false
 	canvas.draw.connect(_draw_bench)
 	canvas.gui_input.connect(_on_canvas_input)
@@ -54,11 +59,27 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_mixing"):
-		visible = not visible
-		get_tree().paused = visible
-		pouring = null
+	if event.is_action_pressed("toggle_mixing") or (visible and event.is_action_pressed("pause")):
+		if visible:
+			close()
+		elif not require_station:
+			open()
 		get_viewport().set_input_as_handled()
+
+
+## Shows the bench and pauses the world.
+func open() -> void:
+	visible = true
+	get_tree().paused = true
+	pouring = null
+	Sfx.ui(&"bench_open")
+
+
+func close() -> void:
+	visible = false
+	get_tree().paused = false
+	pouring = null
+	Sfx.ui(&"bench_close")
 
 
 func _process(delta: float) -> void:

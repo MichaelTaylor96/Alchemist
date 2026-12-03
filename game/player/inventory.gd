@@ -45,6 +45,21 @@ func refill() -> void:
 	changed.emit()
 
 
+## Adds one empty flask, such as one found in the world.
+func add_flask() -> void:
+	var flask := Vessel.create(Vessel.Kind.FLASK, flask_capacity)
+	flask.changed.connect(changed.emit)
+	vessels.append(flask)
+	changed.emit()
+
+
+## Tops the flasks back up to the starting count with empty ones, as when
+## resting at a camp. Flasks you still carry keep what's in them.
+func restock_flasks() -> void:
+	while vessels.size() < flask_count:
+		add_flask()
+
+
 ## Takes a vessel away for good, for example when it's thrown.
 func remove_vessel(vessel: Vessel) -> void:
 	vessels.erase(vessel)
