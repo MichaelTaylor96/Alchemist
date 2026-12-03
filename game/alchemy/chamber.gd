@@ -34,6 +34,24 @@ func add(ingredient: Ingredient, volume: float) -> float:
 	return added
 
 
+## Removes up to `volume` mL, taking the same share of every ingredient, the
+## way a real mix pours out. Returns what was removed, {Ingredient: mL}.
+func take(volume: float) -> Dictionary[Ingredient, float]:
+	var taken: Dictionary[Ingredient, float] = {}
+	var sum := total()
+	if sum <= 0.0 or volume <= 0.0:
+		return taken
+	var share := minf(volume / sum, 1.0)
+	for ingredient in contents.keys():
+		var amount: float = contents[ingredient] * share
+		taken[ingredient] = amount
+		contents[ingredient] -= amount
+		if contents[ingredient] < 0.01:
+			contents.erase(ingredient)
+	emit_changed()
+	return taken
+
+
 func clear() -> void:
 	contents.clear()
 	emit_changed()

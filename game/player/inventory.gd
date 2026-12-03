@@ -23,11 +23,25 @@ var vessels: Array[Vessel] = []
 
 
 func _ready() -> void:
+	reset()
+
+
+## Puts the pouch and vessels back to how they start. Also used by the F2
+## debug key.
+func reset() -> void:
 	ingredients = starting_ingredients.duplicate()
+	vessels.clear()
 	for i in flask_count:
 		var flask := Vessel.create(Vessel.Kind.FLASK, flask_capacity)
 		flask.changed.connect(changed.emit)
 		vessels.append(flask)
+	changed.emit()
+
+
+## Takes a vessel away for good, for example when it's thrown.
+func remove_vessel(vessel: Vessel) -> void:
+	vessels.erase(vessel)
+	vessel.changed.disconnect(changed.emit)
 	changed.emit()
 
 

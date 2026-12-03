@@ -1,0 +1,38 @@
+class_name GasCloud
+extends Node2D
+## Gas released into the world. It drifts slowly, spreads out and fades away.
+
+## How long a cloud lasts after gas was last added to it, in seconds.
+const LIFETIME := 12.0
+
+var chamber := Chamber.new()
+var age := 0.0
+var _drift := Vector2.from_angle(randf() * TAU) * 4.0
+
+
+func _init() -> void:
+	chamber.capacity = INF
+	# Topping a cloud up keeps it around longer.
+	chamber.changed.connect(func(): age = 0.0)
+	z_index = 3  # Above the player and walls.
+
+
+func radius() -> float:
+	return sqrt(chamber.total()) * 1.6 * (1.0 + age * 0.08)
+
+
+func _process(delta: float) -> void:
+	age += delta
+	position += _drift * delta
+	if age >= LIFETIME:
+		queue_free()
+	queue_redraw()
+
+
+func _draw() -> void:
+	var r := radius()
+	var color := Color(chamber.mixed_color(), 0.4 * (1.0 - age / LIFETIME))
+	# A few overlapping, slowly shifting circles make it look puffy.
+	for i in 5:
+		var offset := Vector2.from_angle(i * TAU / 5.0 + age * 0.4) * r * 0.4
+		draw_circle(offset, r * 0.6, color)

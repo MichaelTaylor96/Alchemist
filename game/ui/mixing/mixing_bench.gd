@@ -7,7 +7,7 @@ extends CanvasLayer
 ## _draw_bench() onto the Canvas node. The buttons and text are normal nodes.
 
 ## Pour speed while a bottle is held, in mL per second.
-@export var pour_rate: float = 25.0
+@export var pour_rate: float = Volume.POUR_RATE
 ## The inventory whose pouch and vessels the bench uses.
 @export var inventory: Inventory
 
@@ -66,6 +66,12 @@ func _process(delta: float) -> void:
 		return
 	time += delta
 	var chamber := _chamber()
+	if chamber == null:
+		# No vessels left: nothing to pour into or draw.
+		pouring = null
+		drops.clear()
+		canvas.queue_redraw()
+		return
 
 	if pouring:
 		var poured := inventory.pour(pouring, chamber, pour_rate * delta)
@@ -93,19 +99,26 @@ func _on_canvas_input(event: InputEvent) -> void:
 			hovered = under
 			_refresh_labels()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		pouring = _bottle_at(event.position) if event.pressed else null
+		pouring = _bottle_at(event.position) if event.pressed and _vessel() else null
 
 
+## The vessel on the bench, or null if the inventory has none.
 func _vessel() -> Vessel:
+	if inventory.vessels.is_empty():
+		return null
 	return inventory.vessels[vessel_index]
 
 
-## The chamber being poured into. Vessels only have one chamber for now.
+## The chamber being poured into, or null if there's no vessel.
+## Vessels only have one chamber for now.
 func _chamber() -> Chamber:
-	return _vessel().chambers[0]
+	var vessel := _vessel()
+	return vessel.chambers[0] if vessel else null
 
 
 func _switch_vessel(step: int) -> void:
+	if inventory.vessels.is_empty():
+		return
 	vessel_index = posmod(vessel_index + step, inventory.vessels.size())
 	shown_color = _chamber().mixed_color()
 	_refresh_labels()
@@ -150,7 +163,18 @@ func _update_drops(delta: float) -> void:
 
 
 func _refresh_labels() -> void:
+	# Vessels can be removed (thrown) while the bench is closed, so keep the
+	# index in range.
+	vessel_index = clampi(vessel_index, 0, maxi(inventory.vessels.size() - 1, 0))
 	var vessel := _vessel()
+	for button in [$Canvas/PrevButton, $Canvas/NextButton, $Canvas/EmptyButton]:
+		button.visible = vessel != null
+	if vessel == null:
+		pouring = null
+		vessel_label.text = "No vessels"
+		contents_label.text = "You have nothing\nto pour into."
+		info_label.text = "Every flask is gone.\n\nF2 (debug reset) gives you new ones.\n\nTab closes the bench."
+		return
 	vessel_label.text = "%s %d of %d" % [vessel.kind_name(), vessel_index + 1, inventory.vessels.size()]
 
 	var lines: PackedStringArray = []
@@ -175,19 +199,20 @@ func _refresh_labels() -> void:
 func _draw_bench() -> void:
 	canvas.draw_rect(Rect2(0, 0, 640, 360), Color(0.05, 0.04, 0.06))
 	canvas.draw_rect(Rect2(0, SHELF_Y + BOTTLE_SIZE.y, 640, 360), Color(0.3, 0.2, 0.14))
+	for pair in _bottles():
+		if pair[0] != pouring:
+			_draw_bottle(pair[1], pair[0], 0.0)
+	if _vessel() == null:
+		return
 	_draw_liquid()
 	if pouring:
 		_draw_stream(pouring)
 	for drop in drops:
 		canvas.draw_circle(drop.pos, 1.5, drop.color)
 	_draw_flask_glass()
-	for pair in _bottles():
-		var ingredient: Ingredient = pair[0]
-		var rect: Rect2 = pair[1]
-		if ingredient == pouring:
-			_draw_bottle(Rect2(Vector2(FLASK_BODY.get_center().x + 4, FLASK_BODY.position.y - NECK_HEIGHT - 38), BOTTLE_SIZE), ingredient, 2.3)
-		else:
-			_draw_bottle(rect, ingredient, 0.0)
+	if pouring:
+		# The held bottle, tipped over the flask's neck.
+		_draw_bottle(Rect2(Vector2(FLASK_BODY.get_center().x + 4, FLASK_BODY.position.y - NECK_HEIGHT - 38), BOTTLE_SIZE), pouring, 2.3)
 
 
 func _draw_liquid() -> void:
