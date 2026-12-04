@@ -10,6 +10,8 @@ config_version=5
 
 [application]
 
+run/max_fps=144
+
 config/name="Alchemist"
 config/description="A top-down exploration game about brewing potions to survive dangerous places, in search of the elixir of life."
 run/main_scene="res://game/ui/menus/title_screen.tscn"

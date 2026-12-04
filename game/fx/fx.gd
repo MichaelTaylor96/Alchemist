@@ -4,6 +4,10 @@ extends Node
 ## Fx.burst(&"glass", position) or Fx.shake(0.4).
 
 const POST_SHADER := preload("res://game/fx/post_process.gdshader")
+## At most this many lights cast shadows at once: the ones nearest the
+## camera. Every shadow-casting light redraws the level's occluders each
+## frame, so a burning bramble wall could otherwise add a dozen of them.
+const MAX_SHADOW_LIGHTS := 4
 
 ## Camera shake amount, 0 to 1. Decays on its own; CameraRig reads it.
 var trauma := 0.0
@@ -19,6 +23,7 @@ var _light_tex: Texture2D
 var _world_add: FxParticles
 var _world_mix: FxParticles
 var _rng := RandomNumberGenerator.new()
+var _shadow_wait := 0.0
 
 
 func _ready() -> void:
@@ -33,6 +38,7 @@ func _ready() -> void:
 	_post.shader = POST_SHADER
 	rect.material = _post
 	_post_layer.add_child(rect)
+	add_child(preload("res://game/debug/perf_overlay.gd").new())
 
 
 ## Turns the finishing pass on or off (the sandbox and tests may not want it).
@@ -52,6 +58,29 @@ func _process(delta: float) -> void:
 		_hitstop_left -= real
 		if _hitstop_left <= 0.0:
 			Engine.time_scale = 1.0
+	_shadow_wait -= real
+	if _shadow_wait <= 0.0:
+		_shadow_wait = 0.2
+		_budget_shadows()
+
+
+## Gives shadows to the few shadow-casting lights nearest the camera and
+## turns them off on the rest.
+func _budget_shadows() -> void:
+	var cam := get_viewport().get_camera_2d()
+	if cam == null:
+		return
+	var center := cam.get_screen_center_position()
+	var lights: Array[Node] = get_tree().get_nodes_in_group("shadow_lights")
+	var ranked: Array = []
+	for light: PointLight2D in lights:
+		if light.is_visible_in_tree() and light.enabled and light.energy > 0.05:
+			ranked.append([light.global_position.distance_squared_to(center), light])
+		else:
+			light.shadow_enabled = false
+	ranked.sort_custom(func(a, b): return a[0] < b[0])
+	for i in ranked.size():
+		ranked[i][1].shadow_enabled = i < MAX_SHADOW_LIGHTS
 
 
 # ------------------------------------------------------------- screen
@@ -106,6 +135,7 @@ func make_light(color: Color, radius: float, energy := 1.0, shadows := false) ->
 	light.height = radius * 0.35
 	light.shadow_enabled = shadows
 	if shadows:
+		light.add_to_group("shadow_lights")
 		light.shadow_filter = Light2D.SHADOW_FILTER_PCF5
 		light.shadow_filter_smooth = 1.5
 		light.shadow_color = Color(0, 0, 0, 0.85)
