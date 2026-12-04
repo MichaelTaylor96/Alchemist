@@ -10,6 +10,12 @@ extends Node
 
 ## Emitted when health, body temperature or statuses change.
 signal changed
+## Emitted for each bit of damage taken, with the amount.
+signal damaged(amount: float)
+## Emitted once when health reaches 0.
+signal died
+## Emitted when a sound reaches the creature, with where it came from.
+signal heard(at: Vector2)
 
 ## A healthy body's temperature, in °C. The body drifts back toward it.
 const NORMAL_TEMPERATURE := 37.0
@@ -40,6 +46,16 @@ const DIGEST_RATE := 5.0
 @export var heat_sensitivity: float = 0.25
 ## Share of the way the body moves toward that temperature each tick.
 @export var temperature_drift: float = 0.05
+## Fire creatures don't burn.
+@export var burn_immune := false
+## Health lost per second while Burning.
+@export var burn_damage: float = BURN_DAMAGE
+## Below this body temperature the creature takes cold_damage per second.
+## Off (-INF) for most creatures; fire creatures use it.
+@export var cold_below: float = -INF
+@export var cold_damage: float = 0.0
+## The temperature the body drifts back to, in °C.
+@export var normal_temperature: float = NORMAL_TEMPERATURE
 
 var health := 0.0
 var body_temperature := NORMAL_TEMPERATURE
@@ -73,9 +89,9 @@ func _ready() -> void:
 ## Used at the start and by F2.
 func reset() -> void:
 	health = max_health
-	body_temperature = NORMAL_TEMPERATURE
+	body_temperature = normal_temperature
 	stomach.clear()
-	stomach.temperature = NORMAL_TEMPERATURE
+	stomach.temperature = normal_temperature
 	statuses.clear()
 	_down = false
 	changed.emit()
@@ -116,12 +132,21 @@ func extend_status(kind: Status.Kind, seconds: float) -> void:
 func hurt(damage: float) -> void:
 	if damage <= 0.0:
 		return
+	if _down:
+		return
 	health = maxf(health - damage, 0.0)
 	statuses.erase(Status.Kind.ASLEEP)  # Pain wakes you up.
+	damaged.emit(damage)
 	if health <= 0.0 and not _down:
 		_down = true
 		EventLog.add("You would have died. (F2 resets)" if get_parent() is Player else "%s is destroyed." % display_name())
+		died.emit()
 	changed.emit()
+
+
+## True once health has reached 0.
+func is_down() -> bool:
+	return _down
 
 
 ## Restores health, up to max_health.
@@ -134,7 +159,8 @@ func heal(amount: float) -> void:
 
 ## A sound reached the creature. For now any sound wakes it up. Later,
 ## enemies will come to look.
-func hear(_at: Vector2, _loudness: float) -> void:
+func hear(at: Vector2, _loudness: float) -> void:
+	heard.emit(at)
 	if statuses.has(Status.Kind.ASLEEP):
 		statuses.erase(Status.Kind.ASLEEP)
 		EventLog.add("%s woke up" % display_name())
@@ -171,7 +197,7 @@ func react_tick(grid: WorldGrid, tick: float) -> void:
 	# ground isn't changed by this, so creatures don't leave warm footprints
 	# on the overlay.
 	var air := grid.temperature_at(at)
-	var target := NORMAL_TEMPERATURE + (air - Heat.AMBIENT) * heat_sensitivity
+	var target := normal_temperature + (air - Heat.AMBIENT) * heat_sensitivity
 	body_temperature += (target - body_temperature) * temperature_drift
 
 	_update_statuses(tick)
@@ -197,7 +223,7 @@ func _breathe(tick: float) -> void:
 
 
 func _update_statuses(tick: float) -> void:
-	if body_temperature > BURNING_ABOVE:
+	if body_temperature > BURNING_ABOVE and not burn_immune:
 		add_status(Status.Kind.BURNING, 1.0)
 	if body_temperature < FROZEN_BELOW:
 		add_status(Status.Kind.FROZEN, 1.0)
@@ -206,7 +232,9 @@ func _update_statuses(tick: float) -> void:
 		if statuses[kind] <= 0.0:
 			statuses.erase(kind)
 	if statuses.has(Status.Kind.BURNING):
-		hurt(BURN_DAMAGE * tick)
+		hurt(burn_damage * tick)
+	if body_temperature < cold_below:
+		hurt(cold_damage * tick)
 
 
 # --- Host -------------------------------------------------------------------

@@ -15,7 +15,8 @@ func _init() -> void:
 	chamber.capacity = INF
 	# Topping a cloud up keeps it around longer.
 	chamber.changed.connect(_on_changed)
-	z_index = 3  # Above the player and walls.
+	z_index = 12  # Above the player and walls.
+	z_as_relative = false
 
 
 func _on_changed() -> void:
@@ -39,11 +40,16 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var r := radius()
-	var color := Color(chamber.mixed_color(), 0.4 * (1.0 - age / LIFETIME))
-	# A few overlapping, slowly shifting circles make it look puffy.
-	for i in 5:
-		var offset := Vector2.from_angle(i * TAU / 5.0 + age * 0.4) * r * 0.4
-		draw_circle(offset, r * 0.6, color)
+	var fade := clampf((1.0 - age / LIFETIME) * 1.5, 0.0, 1.0) * clampf(age * 3.0, 0.0, 1.0)
+	var base := chamber.mixed_color()
+	var soft := Fx.light_texture()
+	# Overlapping soft puffs that churn slowly make it look like vapour.
+	for i in 9:
+		var ang := i * TAU / 9.0 + age * (0.25 + 0.05 * i)
+		var offset := Vector2.from_angle(ang) * r * (0.25 + 0.2 * sin(age * 0.7 + i))
+		var pr := r * (1.3 + 0.3 * sin(age * 1.3 + i * 2.0))
+		var col := Color(base.lightened(0.15 * (i % 3)), 0.2 * fade)
+		draw_texture_rect(soft, Rect2(offset - Vector2(pr, pr * 0.8), Vector2(pr, pr * 0.8) * 2.0), false, col)
 
 
 # --- Host -------------------------------------------------------------------

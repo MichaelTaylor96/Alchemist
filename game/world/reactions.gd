@@ -125,9 +125,12 @@ func _update_charge(hosts: Array[Node]) -> void:
 				chamber.charge = maxf(chamber.charge, grid.charge_at(host.host_position()))
 
 
-## Marks the cells under spills that hold a conductive ingredient.
+## Marks the cells under spills that hold a conductive ingredient, and the
+## cells of anything in the "conductors" group (such as a copper plate).
 func _mark_conductive(hosts: Array[Node]) -> void:
 	grid.clear_conductive()
+	for conductor: Node2D in get_tree().get_nodes_in_group("conductors"):
+		grid.mark_conductive(conductor.global_position, 0.0)
 	for host in hosts:
 		if host is Spill:
 			for ingredient: Ingredient in host.chamber.contents:
